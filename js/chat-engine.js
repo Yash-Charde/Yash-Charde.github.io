@@ -116,7 +116,7 @@ const TOPICS = [
     phrase: /open to|looking for|available for|are you available|hire you|hiring|job offer|work with you|work together/,
     words: ['hire', 'hiring', 'available', 'availability', 'open', 'opportunity', 'opportunities', 'internship', 'intern', 'full-time', 'fulltime', 'recruit', 'recruiter', 'job', 'looking', 'employment', 'position'],
     answer: () => ({
-      text: `Yes. Yash is open to internships and full-time software roles, especially full-stack, distributed systems, and AI/ML work. Email ${SITE.email}, and mention you'd like the résumé.`,
+      text: `Yes. Yash is open to full-time software roles, especially full-stack, distributed systems, and AI/ML work. Email ${SITE.email}, and mention you'd like the résumé.`,
       go: [go('contact', 'Contact'), { href: SITE.resumeRequest, label: 'Request résumé' }],
     }),
   },

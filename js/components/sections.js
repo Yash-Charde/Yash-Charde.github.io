@@ -1,4 +1,4 @@
-import { html, useState } from '../react.js';
+import { html, useState, useEffect } from '../react.js';
 import { SITE, STATS, ABOUT, EDUCATION, ORGS, TEACHING, EXPERIENCE, AWARDS, PROJECTS, PAPER, SKILLS } from '../data.js';
 import { FlDiagram, FaceDiagram } from './diagrams.js';
 import { Lab } from './lab.js';
@@ -21,6 +21,34 @@ function Section({ id, title, dek, children }) {
     </section>`;
 }
 
+/* ---------- Typed tagline ----------
+   Types itself out on the first load of a browser session. Screen readers get
+   the full line at once; reduced-motion visitors see it already typed. The
+   full text is laid out invisibly underneath, so nothing shifts while typing. */
+function Typewriter({ text, className }) {
+  const skip = (() => {
+    try {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+      return sessionStorage.getItem('typed') === '1';
+    } catch (e) { return false; }
+  })();
+  const [n, setN] = useState(skip ? text.length : 0);
+  const done = n >= text.length;
+  useEffect(() => {
+    if (done) { try { sessionStorage.setItem('typed', '1'); } catch (e) {} return; }
+    const ch = text[n];
+    const delay = n === 0 ? 450 : ch === ',' || ch === '&' ? 180 : 28 + Math.random() * 40;
+    const t = setTimeout(() => setN(n + 1), delay);
+    return () => clearTimeout(t);
+  }, [n, done]);
+  return html`
+    <p className=${className + ' typewriter' + (done ? ' is-done' : '')}>
+      <span className="sr-only">${text}</span>
+      <span className="tw-ghost" aria-hidden="true">${text}</span>
+      <span className="tw-live" aria-hidden="true">${text.slice(0, n)}<span className="tw-caret"></span></span>
+    </p>`;
+}
+
 /* ---------- Hero with photo ---------- */
 function Photo() {
   const [failed, setFailed] = useState(false);
@@ -40,7 +68,7 @@ export function Hero() {
     <section className="hero" id="home" aria-labelledby="home-title">
       <div className="wrap hero-grid">
         <div className="hero-copy">
-          <p className="hero-role">// full-stack development, distributed systems, cloud & DevOps</p>
+          <${Typewriter} className="hero-role" text="// full-stack development, distributed systems, cloud & DevOps"/>
           <h1 id="home-title">${SITE.name}</h1>
           <p className="lede">Software engineer with <b>3.8+ years</b> building production backend systems and full-stack features, now pursuing an <b>M.S. in Computer Science at Arizona State University</b> (4.00 GPA). At ADP I architected an event-driven platform that fans business events out to security tools over REST, IBM MQ, and Kafka, and saved <b>$180K a year</b> by moving 48,000+ clients to Local Delivery. I also build distributed ML systems on AWS and co-authored an ICML 2026 workshop paper on latent reasoning in LLMs.</p>
           <div className="cta-row">

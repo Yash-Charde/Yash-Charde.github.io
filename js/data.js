@@ -25,7 +25,7 @@ export const TICKER = [
   'AI / ML',
   'Event-driven architecture',
   'AWS',
-  'Open to internships and full-time roles',
+  'Open to full-time roles',
 ];
 
 export const SECTIONS = [
