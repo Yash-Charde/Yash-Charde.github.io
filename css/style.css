@@ -311,6 +311,9 @@ button{font:inherit;color:inherit;}
 .exp-head h3{margin-top:14px;font-size:1.35rem;}
 .org{margin-top:4px;font:400 .82rem var(--font-mono);color:var(--text-faint);}
 .headline{margin-top:14px;padding:12px 14px;border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 8px 8px 0;font-weight:500;}
+.g-teach{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;}
+.g-teach .exp-head h3{font-size:1.12rem;}
+.sub-title.first{margin-top:0;}
 .g-awards{grid-template-columns:repeat(2,minmax(0,1fr));}
 .award h4{font-size:1.05rem;margin-bottom:6px;color:var(--amber-ink);}
 .award p{color:var(--text-dim);}
@@ -620,7 +623,7 @@ button{font:inherit;color:inherit;}
   .hero-grid{grid-template-columns:1fr;gap:32px;}
   .photo-card{justify-self:start;width:min(100%,220px);order:-1;}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr));}
-  .g-about,.g-exp,.g-proj,.g-skills,.g-awards{grid-template-columns:1fr;}
+  .g-about,.g-exp,.g-teach,.g-proj,.g-skills,.g-awards{grid-template-columns:1fr;}
   .g-contact{grid-template-columns:1fr;}
   .lab-panel{grid-template-columns:1fr;}
   .lab-controls{border-right:0;border-bottom:1px solid var(--line);}

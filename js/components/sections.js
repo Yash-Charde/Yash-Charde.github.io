@@ -1,5 +1,5 @@
 import { html, useState } from '../react.js';
-import { SITE, STATS, ABOUT, EDUCATION, EXPERIENCE, AWARDS, PROJECTS, PAPER, SKILLS } from '../data.js';
+import { SITE, STATS, ABOUT, EDUCATION, TEACHING, EXPERIENCE, AWARDS, PROJECTS, PAPER, SKILLS } from '../data.js';
 import { FlDiagram, FaceDiagram } from './diagrams.js';
 import { Lab } from './lab.js';
 import { IconArrow, IconChevron, goTo } from './chrome.js';
@@ -40,9 +40,9 @@ export function Hero() {
     <section className="hero" id="home" aria-labelledby="home-title">
       <div className="wrap hero-grid">
         <div className="hero-copy">
-          <p className="hero-role">// full-stack development, distributed systems & AI/ML</p>
+          <p className="hero-role">// full-stack development, distributed systems, cloud & DevOps</p>
           <h1 id="home-title">${SITE.name}</h1>
-          <p className="lede">Software engineer with <b>3+ years</b> building production backend systems and full-stack features, now pursuing an <b>M.S. in Computer Science at Arizona State University</b> (4.00 GPA). At ADP I architected an event-driven platform that fans business events out to security tools over REST, IBM MQ, and Kafka, and saved <b>$180K a year</b> by moving 48,000+ clients to Local Delivery. I also build distributed ML systems on AWS and co-authored an ICML 2026 workshop paper on latent reasoning in LLMs.</p>
+          <p className="lede">Software engineer with <b>3.8+ years</b> building production backend systems and full-stack features, now pursuing an <b>M.S. in Computer Science at Arizona State University</b> (4.00 GPA). At ADP I architected an event-driven platform that fans business events out to security tools over REST, IBM MQ, and Kafka, and saved <b>$180K a year</b> by moving 48,000+ clients to Local Delivery. I also build distributed ML systems on AWS and co-authored an ICML 2026 workshop paper on latent reasoning in LLMs.</p>
           <div className="cta-row">
             <a className="btn btn-primary" href="#projects" onClick=${(e) => { e.preventDefault(); goTo('projects'); }}>See the work</a>
             <a className="btn btn-ghost" href="#contact" onClick=${(e) => { e.preventDefault(); goTo('contact'); }}>Get in touch</a>
@@ -87,7 +87,22 @@ export function About() {
 /* ---------- Experience ---------- */
 export function Experience() {
   return html`
-    <${Section} id="experience" title="Experience" dek="Nearly four years at ADP, building the systems behind RUN payroll.">
+    <${Section} id="experience" title="Experience" dek="Teaching cloud computing at ASU now, after nearly four years building the systems behind ADP's RUN payroll.">
+      <h3 className="sub-title first">Arizona State University</h3>
+      <div className="grid g-teach">
+        ${TEACHING.map((e) => html`
+          <article key=${e.id} className="card exp-card">
+            <header className="exp-head">
+              <span className="chip">${e.dates}</span>
+              <h3>${e.role}</h3>
+              <p className="org">${e.org}</p>
+              <p className="headline">${e.headline}</p>
+            </header>
+            <ul className="points">${e.points.map((p, i) => html`<${Rich} key=${i} as="li" t=${p}/>`)}</ul>
+            <${Tags} items=${e.tags}/>
+          </article>`)}
+      </div>
+      <h3 className="sub-title">ADP</h3>
       <div className="grid g-exp">
         ${EXPERIENCE.map((e) => html`
           <article key=${e.id} className="card exp-card">

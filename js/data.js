@@ -40,7 +40,7 @@ export const SECTIONS = [
 ];
 
 export const STATS = [
-  { v: '3+', l: 'years experience' },
+  { v: '3.8+', l: 'years experience' },
   { v: '4.00', l: 'MS GPA' },
   { v: '$180K', l: 'saved per year' },
   { v: '48K+', l: 'clients migrated' },
@@ -60,9 +60,60 @@ export const EDUCATION = {
     ['GPA', '4.00 / 4.00'],
     ['Location', 'Tempe, AZ'],
   ],
-  coursework: ['Cloud Computing', 'Data Processing at Scale', 'Data Mining', 'Statistical ML', 'Knowledge Representation', 'Data Visualization', 'NLP'],
+  coursework: [
+    'Cloud Computing',
+    'Data Processing at Scale',
+    'Data Mining',
+    'Statistical Machine Learning',
+    'Knowledge Representation and Reasoning',
+    'Data Visualization',
+    'Natural Language Processing',
+    'Semantic Web Mining',
+    'Engineering Blockchain Applications',
+  ],
 };
 
+/* Current roles at ASU (shown first in Experience). */
+export const TEACHING = [
+  {
+    id: 'tf-cloud',
+    role: 'Teaching Fellow, Introduction to Cloud Computing',
+    org: 'ASU Learning Enterprise, in partnership with NEON × AWS',
+    dates: 'May 2026 – Present',
+    headline: 'Subject matter expert for ~100 scholars',
+    points: [
+      'Serve as <b>Subject Matter Expert and Teaching Fellow</b> for Introduction to Cloud Computing, supporting ~100 scholars.',
+      'Collaborate with NEON, faculty co-teachers, and the Course Success Manager to design recitation learning activities.',
+    ],
+    tags: ['AWS', 'Cloud Computing', 'Teaching'],
+  },
+  {
+    id: 'ulc',
+    role: 'Grader, Universal Learner Courses (ULC)',
+    org: 'Computer Information and Cloud Systems, ASU Learning Enterprise',
+    dates: 'May 2026 – Present',
+    headline: 'Grading and supporting ~200 learners',
+    points: [
+      'Grade assignments and support ~200 learners through <b>Inscribe</b> community discussion boards on cloud computing, information systems, and data analytics.',
+      'Keep grading consistent across the cohort.',
+    ],
+    tags: ['Cloud Computing', 'Information Systems', 'Data Analytics'],
+  },
+  {
+    id: 'krr',
+    role: 'Graduate Student Grader, Knowledge Representation and Reasoning',
+    org: 'School of Computing and Augmented Intelligence, ASU',
+    dates: 'Aug 2026 – Present',
+    headline: 'Graduate coursework for 173 students',
+    points: [
+      'Evaluate graduate KRR coursework for <b>173 students</b>, spanning classical and first-order logic, answer set programming, ontologies, the Semantic Web, knowledge graphs, and combining logic with probability.',
+      'Give feedback aligned with the course learning outcomes.',
+    ],
+    tags: ['Logic', 'Answer Set Programming', 'Knowledge Graphs'],
+  },
+];
+
+/* ADP roles. */
 export const EXPERIENCE = [
   {
     id: 'senior',

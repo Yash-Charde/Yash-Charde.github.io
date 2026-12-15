@@ -2,11 +2,11 @@
    topics and builds the answer from the content in data.js, so it can never
    say something the site doesn't. To teach it a new topic, add an entry to
    TOPICS below (keywords + an answer function). */
-import { SITE, STATS, EXPERIENCE, PROJECTS, PAPER, SKILLS, EDUCATION, AWARDS } from './data.js';
+import { SITE, STATS, TEACHING, EXPERIENCE, PROJECTS, PAPER, SKILLS, EDUCATION, AWARDS } from './data.js';
 
 const strip = (s) => s.replace(/<[^>]+>/g, '');
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9+#./ ]+/g, ' ');
-const STOP = new Set('a an the is are was were do does did you your yours he his him she her i me my to of in on at for and or with about what which who how can could would tell any have has had it its this that there be been being am as by from into just please'.split(' '));
+const STOP = new Set('a an the is are was were do does did you your yours he his him she her i me my to of in on at for and or with about what which how can could would tell any have has had it its this that there be been being am as by from into just please'.split(' '));
 
 export const SUGGESTIONS = [
   'What did you do at ADP?',
@@ -31,7 +31,7 @@ const TOPICS = [
     id: 'who',
     words: ['who', 'yourself', 'introduce', 'summary', 'overview', 'background', 'bio', 'about', 'intro'],
     answer: () => ({
-      text: `${SITE.name} is a software engineer working across full-stack development, distributed systems, and AI/ML. He has 3+ years of experience, nearly four of them at ADP, and is now doing an M.S. in Computer Science at Arizona State University (4.00 GPA).`,
+      text: `${SITE.name} is a software engineer working across full-stack development, distributed systems, and AI/ML. He has 3.8+ years of industry experience at ADP, and is now doing an M.S. in Computer Science at Arizona State University (4.00 GPA).`,
       go: [go('about', 'Read more')],
     }),
   },
@@ -39,8 +39,17 @@ const TOPICS = [
     id: 'experience',
     words: ['experience', 'adp', 'work', 'job', 'career', 'role', 'employer', 'company', 'worked', 'professional', 'history', 'position'],
     answer: () => ({
-      text: 'Nearly four years at ADP in Hyderabad, on the RUN payroll platform. ' +
-        EXPERIENCE.map((e) => `${e.role} (${e.dates}): ${e.headline}.`).join(' '),
+      text: 'At ASU: ' + TEACHING.map((e) => `${e.role} (${e.dates})`).join('; ') + '. Before that, nearly four years at ADP in Hyderabad on the RUN payroll platform: ' +
+        EXPERIENCE.map((e) => `${e.role} (${e.dates}), ${e.headline.charAt(0).toLowerCase() + e.headline.slice(1)}`).join('; ') + '.',
+      go: [go('experience', 'See experience')],
+    }),
+  },
+  {
+    id: 'teaching',
+    words: ['teaching', 'teach', 'ta', 'fellow', 'grader', 'grading', 'neon', 'ulc', 'krr', 'scholars', 'learners', 'students', 'mentor', 'mentoring', 'instructor'],
+    phrase: /teaching fellow|teaching assistant|knowledge representation/,
+    answer: () => ({
+      text: TEACHING.map((e) => `${e.role}, ${e.org} (${e.dates}): ${e.headline.charAt(0).toLowerCase() + e.headline.slice(1)}.`).join(' '),
       go: [go('experience', 'See experience')],
     }),
   },
