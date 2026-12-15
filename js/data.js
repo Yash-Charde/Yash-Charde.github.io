@@ -92,13 +92,11 @@ export const TEACHING = [
     dates: 'Sep 2026 – Present',
     headline: 'Teaching AWS foundations to high school students',
     points: [
-      'Lead interactive cloud computing sessions, technical walkthroughs, and office hours for high school students in ASU\'s <b>Cloud Foundations</b> program, in partnership with <a href="https://neonopportunity.org/" target="_blank" rel="noopener">NEON Opportunity</a>.',
-      'Teach foundational AWS concepts, including <b>EC2, S3, IAM, VPC networking, and Elastic Beanstalk</b>, through hands-on labs and beginner-friendly explanations.',
-      'Develop study guides and instructional resources, troubleshoot AWS lab environments, and support students with technical challenges.',
-      'Evaluate assignments and manage grading workflows for <b>CIS 105 and CIS 194</b>, giving constructive feedback and tracking student progress.',
-      'Collaborate with instructors and program coordinators to improve course materials and create an engaging, accessible learning experience.',
+      'Lead hands-on cloud sessions, walkthroughs, and office hours for high school students in ASU\'s <b>Cloud Foundations</b> program with <a href="https://neonopportunity.org/" target="_blank" rel="noopener">NEON Opportunity</a>.',
+      'Teach <b>EC2, S3, IAM, VPC, and Elastic Beanstalk</b> through hands-on labs, and build the study guides and lab fixes that keep students moving.',
+      'Grade <b>CIS 105 and CIS 194</b>, tracking progress and giving constructive feedback.',
     ],
-    tags: ['AWS', 'EC2', 'S3', 'IAM', 'VPC', 'Elastic Beanstalk', 'Teaching'],
+    tags: ['AWS', 'EC2', 'S3', 'IAM', 'VPC', 'Teaching'],
   },
   {
     id: 'cics-grader',
@@ -108,12 +106,10 @@ export const TEACHING = [
     dates: 'May 2026 – Present',
     headline: 'Grading and supporting ~200 online learners',
     points: [
-      'Grade and evaluate assignments for online <b>Computer Information and Cloud Systems</b> courses, ensuring timely and consistent assessment.',
-      'Give constructive feedback that helps learners strengthen their understanding of cloud computing, information systems, and data analytics.',
-      'Support learners on discussion boards by answering questions, resolving challenges, and encouraging engagement in the online learning environment.',
-      'Collaborate with faculty to maintain grading quality and improve the overall learner experience.',
+      'Grade online <b>Computer Information and Cloud Systems</b> coursework for ~200 learners, with timely, consistent feedback on cloud computing, information systems, and data analytics.',
+      'Answer learner questions on discussion boards and work with faculty to keep grading quality high.',
     ],
-    tags: ['Cloud Computing', 'AWS', 'Information Systems', 'Data Analytics'],
+    tags: ['Cloud Computing', 'Information Systems', 'Data Analytics'],
   },
   {
     id: 'krr',
