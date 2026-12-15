@@ -94,8 +94,8 @@ export const TEACHING = [
     headline: 'Teaching AWS foundations to high school students',
     points: [
       'Lead hands-on cloud sessions, walkthroughs, and office hours for high school students in ASU\'s <b>Cloud Foundations</b> program with <a href="https://neonopportunity.org/" target="_blank" rel="noopener">NEON Opportunity</a>.',
-      'Teach <b>EC2, S3, IAM, VPC, and Elastic Beanstalk</b> through hands-on labs, and build the study guides and lab fixes that keep students moving.',
-      'Grade <b>CIS 105 and CIS 194</b>, tracking progress and giving constructive feedback.',
+      'Teach foundational AWS concepts, including <b>EC2, S3, IAM, VPC networking, and Elastic Beanstalk</b>, through hands-on labs and beginner-friendly explanations.',
+      'Develop study guides and instructional resources, troubleshoot AWS lab environments, and support students with technical challenges.',
     ],
     tags: ['AWS', 'EC2', 'S3', 'IAM', 'VPC', 'Teaching'],
   },
@@ -107,8 +107,9 @@ export const TEACHING = [
     dates: 'May 2026 – Present',
     headline: 'Grading and supporting ~200 online learners',
     points: [
-      'Grade online <b>Computer Information and Cloud Systems</b> coursework for ~200 learners, with timely, consistent feedback on cloud computing, information systems, and data analytics.',
-      'Answer learner questions on discussion boards and work with faculty to keep grading quality high.',
+      'Grade online <b>Computer Information and Cloud Systems</b> coursework for ~200 learners, ensuring timely and consistent assessment.',
+      'Provide constructive feedback to help learners strengthen their understanding of cloud computing, information systems, and data analytics concepts.',
+      'Support learners through discussion boards by addressing questions, resolving challenges, and promoting engagement in the online learning environment.',
     ],
     tags: ['Cloud Computing', 'Information Systems', 'Data Analytics'],
   },
@@ -121,7 +122,7 @@ export const TEACHING = [
     headline: 'Lead grader for the graduate coursework',
     points: [
       'Evaluated graduate KRR coursework for <b>173 students</b>, spanning classical and first-order logic, answer set programming, ontologies, the Semantic Web, knowledge graphs, and combining logic with probability.',
-      'Gave feedback aligned with the course learning outcomes.',
+      'Graded assignments and projects, giving detailed feedback aligned with the course learning outcomes.',
     ],
     tags: ['Logic', 'Answer Set Programming', 'Knowledge Graphs'],
   },
@@ -157,7 +158,6 @@ export const EXPERIENCE = [
       'Modernized the shipping details page, integrating delivery preferences into an MVC architecture to cut manual follow-ups and simplify the workflow.',
     ],
     tags: ['IBM MQ', 'Kafka', 'REST', 'MVC'],
-    lab: true,
   },
 ];
 

@@ -108,7 +108,6 @@ function RoleCard({ e }) {
         <p className="headline">${e.headline}</p>
       </header>
       <ul className="points">${e.points.map((p, i) => html`<${Rich} key=${i} as="li" t=${p}/>`)}</ul>
-      ${e.lab ? html`<a className="inline-link" href="#lab" onClick=${(ev) => { ev.preventDefault(); goTo('lab'); }}>Try a toy version of this pattern in the Lab</a>` : null}
       <${Tags} items=${e.tags}/>
     </article>`;
 }
@@ -189,13 +188,13 @@ export function Research() {
         <div className="paper-meta">
           <span className="status">${PAPER.venue}</span>
           <span className="paper-date">${PAPER.published}</span>
+          <a className="paper-link" href=${PAPER.link} target="_blank" rel="noopener">${PAPER.linkLabel}<${IconArrow}/></a>
         </div>
         <h3><a href=${PAPER.link} target="_blank" rel="noopener">${PAPER.title}</a></h3>
         <p className="authors">${PAPER.authors.map((a, i) => html`<span key=${a}>${a.startsWith('*') ? html`<b>${a.slice(1)}</b>` : a}${i < PAPER.authors.length - 1 ? ', ' : ''}</span>`)}</p>
         <p className="abstract">${PAPER.summary}</p>
         <p className="abstract">${PAPER.method}</p>
         <${Tags} items=${PAPER.tags} label="Topics"/>
-        <a className="btn btn-primary paper-btn" href=${PAPER.link} target="_blank" rel="noopener">${PAPER.linkLabel}<${IconArrow}/></a>
       </article>
     <//>`;
 }
