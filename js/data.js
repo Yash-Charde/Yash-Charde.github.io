@@ -73,41 +73,57 @@ export const EDUCATION = {
   ],
 };
 
-/* Current roles at ASU (shown first in Experience). */
+/* Organisations shown as clickable logos on the Experience cards.
+   Drop the logo files into assets/logos/ with these names (PNG or SVG,
+   square works best). Until a file exists, the card shows the short name. */
+export const ORGS = {
+  neon: { name: 'NEON (National Education Opportunity Network)', short: 'NEON', logo: 'assets/logos/neon.png', href: 'https://www.linkedin.com/company/national-education-opportunity-network/home/' },
+  asule: { name: 'ASU Learning Enterprise', short: 'ASU LE', logo: 'assets/logos/asu-learning-enterprise.png', href: 'https://www.linkedin.com/company/asu-learning-enterprise/home/' },
+  adp: { name: 'ADP', short: 'ADP', logo: 'assets/logos/adp.png', href: 'https://www.linkedin.com/company/adp/home/' },
+};
+
+/* Current and recent roles at ASU (shown first in Experience). */
 export const TEACHING = [
   {
     id: 'tf-cloud',
-    role: 'Teaching Fellow, Introduction to Cloud Computing',
-    org: 'ASU Learning Enterprise, in partnership with NEON × AWS',
-    dates: 'May 2026 – Present',
-    headline: 'Subject matter expert for ~100 scholars',
+    role: 'Cloud Computing Teaching Fellow',
+    org: "ASU Cloud Foundations program, in partnership with NEON Opportunity",
+    orgs: ['neon', 'asule'],
+    dates: 'Sep 2026 – Present',
+    headline: 'Teaching AWS foundations to high school students',
     points: [
-      'Serve as <b>Subject Matter Expert and Teaching Fellow</b> for Introduction to Cloud Computing, supporting ~100 scholars.',
-      'Collaborate with NEON, faculty co-teachers, and the Course Success Manager to design recitation learning activities.',
+      'Lead interactive cloud computing sessions, technical walkthroughs, and office hours for high school students in ASU\'s <b>Cloud Foundations</b> program, in partnership with <a href="https://neonopportunity.org/" target="_blank" rel="noopener">NEON Opportunity</a>.',
+      'Teach foundational AWS concepts, including <b>EC2, S3, IAM, VPC networking, and Elastic Beanstalk</b>, through hands-on labs and beginner-friendly explanations.',
+      'Develop study guides and instructional resources, troubleshoot AWS lab environments, and support students with technical challenges.',
+      'Evaluate assignments and manage grading workflows for <b>CIS 105 and CIS 194</b>, giving constructive feedback and tracking student progress.',
+      'Collaborate with instructors and program coordinators to improve course materials and create an engaging, accessible learning experience.',
     ],
-    tags: ['AWS', 'Cloud Computing', 'Teaching'],
+    tags: ['AWS', 'EC2', 'S3', 'IAM', 'VPC', 'Elastic Beanstalk', 'Teaching'],
   },
   {
-    id: 'ulc',
-    role: 'Grader, Universal Learner Courses (ULC)',
-    org: 'Computer Information and Cloud Systems, ASU Learning Enterprise',
+    id: 'cics-grader',
+    role: 'Grader, Computer Information and Cloud Systems',
+    org: 'ASU Learning Enterprise · Part-time · Remote',
+    orgs: ['asule'],
     dates: 'May 2026 – Present',
-    headline: 'Grading and supporting ~200 learners',
+    headline: 'Grading and supporting ~200 online learners',
     points: [
-      'Grade assignments and support ~200 learners through <b>Inscribe</b> community discussion boards on cloud computing, information systems, and data analytics.',
-      'Keep grading consistent across the cohort.',
+      'Grade and evaluate assignments for online <b>Computer Information and Cloud Systems</b> courses, ensuring timely and consistent assessment.',
+      'Give constructive feedback that helps learners strengthen their understanding of cloud computing, information systems, and data analytics.',
+      'Support learners on discussion boards by answering questions, resolving challenges, and encouraging engagement in the online learning environment.',
+      'Collaborate with faculty to maintain grading quality and improve the overall learner experience.',
     ],
-    tags: ['Cloud Computing', 'Information Systems', 'Data Analytics'],
+    tags: ['Cloud Computing', 'AWS', 'Information Systems', 'Data Analytics'],
   },
   {
     id: 'krr',
     role: 'Graduate Student Grader, Knowledge Representation and Reasoning',
     org: 'School of Computing and Augmented Intelligence, ASU',
-    dates: 'Aug 2026 – Present',
-    headline: 'Graduate coursework for 173 students',
+    dates: 'Aug 2026 – Dec 2026',
+    headline: 'Lead grader for the graduate coursework',
     points: [
-      'Evaluate graduate KRR coursework for <b>173 students</b>, spanning classical and first-order logic, answer set programming, ontologies, the Semantic Web, knowledge graphs, and combining logic with probability.',
-      'Give feedback aligned with the course learning outcomes.',
+      'Evaluated graduate KRR coursework for <b>173 students</b>, spanning classical and first-order logic, answer set programming, ontologies, the Semantic Web, knowledge graphs, and combining logic with probability.',
+      'Gave feedback aligned with the course learning outcomes.',
     ],
     tags: ['Logic', 'Answer Set Programming', 'Knowledge Graphs'],
   },
@@ -119,6 +135,7 @@ export const EXPERIENCE = [
     id: 'senior',
     role: 'Senior Member Technical',
     org: 'ADP Private Limited, Hyderabad, India',
+    orgs: ['adp'],
     dates: 'Apr 2024 – Jun 2025',
     headline: '48,000+ clients migrated, $180K saved a year',
     points: [
@@ -132,6 +149,7 @@ export const EXPERIENCE = [
     id: 'member',
     role: 'Member Technical',
     org: 'ADP Private Limited, Hyderabad, India',
+    orgs: ['adp'],
     dates: 'Jul 2021 – Mar 2024',
     headline: 'Event-driven integration platform over REST, IBM MQ and Kafka',
     points: [

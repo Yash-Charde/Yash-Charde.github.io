@@ -311,6 +311,18 @@ button{font:inherit;color:inherit;}
 .exp-head h3{margin-top:14px;font-size:1.35rem;}
 .org{margin-top:4px;font:400 .82rem var(--font-mono);color:var(--text-faint);}
 .headline{margin-top:14px;padding:12px 14px;border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 8px 8px 0;font-weight:500;}
+.exp-top{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.org-logos{display:flex;gap:8px;}
+.org-logo{
+  display:grid;place-items:center;width:44px;height:44px;flex:none;
+  border:1px solid var(--line-strong);border-radius:10px;background:#fff;overflow:hidden;text-decoration:none;
+  transition:transform .15s ease,border-color .15s ease;
+}
+.org-logo img{width:100%;height:100%;object-fit:contain;padding:5px;}
+.org-logo.is-text{width:auto;min-width:44px;padding:0 10px;background:var(--bg);}
+.org-logo.is-text span{font:600 .72rem/1 var(--font-mono);color:var(--text);white-space:nowrap;}
+.org-logo:hover{transform:translateY(-2px);border-color:var(--teal);}
+.points a{color:var(--teal-ink);text-underline-offset:3px;}
 .g-teach{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;}
 .g-teach .exp-head h3{font-size:1.12rem;}
 .sub-title.first{margin-top:0;}

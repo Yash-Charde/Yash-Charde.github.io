@@ -46,7 +46,7 @@ const TOPICS = [
   },
   {
     id: 'teaching',
-    words: ['teaching', 'teach', 'ta', 'fellow', 'grader', 'grading', 'neon', 'ulc', 'krr', 'scholars', 'learners', 'students', 'mentor', 'mentoring', 'instructor'],
+    words: ['teaching', 'teach', 'ta', 'fellow', 'grader', 'grading', 'neon', 'ulc', 'krr', 'scholars', 'learners', 'students', 'cis', 'beanstalk', 'foundations', 'mentor', 'mentoring', 'instructor'],
     phrase: /teaching fellow|teaching assistant|knowledge representation/,
     answer: () => ({
       text: TEACHING.map((e) => `${e.role}, ${e.org} (${e.dates}): ${e.headline.charAt(0).toLowerCase() + e.headline.slice(1)}.`).join(' '),

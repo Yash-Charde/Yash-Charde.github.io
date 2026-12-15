@@ -1,5 +1,5 @@
 import { html, useState } from '../react.js';
-import { SITE, STATS, ABOUT, EDUCATION, TEACHING, EXPERIENCE, AWARDS, PROJECTS, PAPER, SKILLS } from '../data.js';
+import { SITE, STATS, ABOUT, EDUCATION, ORGS, TEACHING, EXPERIENCE, AWARDS, PROJECTS, PAPER, SKILLS } from '../data.js';
 import { FlDiagram, FaceDiagram } from './diagrams.js';
 import { Lab } from './lab.js';
 import { IconArrow, IconChevron, goTo } from './chrome.js';
@@ -85,37 +85,44 @@ export function About() {
 }
 
 /* ---------- Experience ---------- */
+function OrgLogo({ k }) {
+  const o = ORGS[k];
+  const [failed, setFailed] = useState(false);
+  return html`
+    <a className=${'org-logo' + (failed ? ' is-text' : '')} href=${o.href} target="_blank" rel="noopener"
+       aria-label=${o.name + ' on LinkedIn (opens in a new tab)'} title=${o.name + ' on LinkedIn'}>
+      ${failed ? html`<span aria-hidden="true">${o.short}</span>` : html`<img src=${o.logo} alt="" onError=${() => setFailed(true)}/>`}
+    </a>`;
+}
+
+function RoleCard({ e }) {
+  return html`
+    <article className="card exp-card">
+      <header className="exp-head">
+        <div className="exp-top">
+          <span className="chip">${e.dates}</span>
+          ${e.orgs ? html`<div className="org-logos">${e.orgs.map((k) => html`<${OrgLogo} key=${k} k=${k}/>`)}</div>` : null}
+        </div>
+        <h3>${e.role}</h3>
+        <p className="org">${e.org}</p>
+        <p className="headline">${e.headline}</p>
+      </header>
+      <ul className="points">${e.points.map((p, i) => html`<${Rich} key=${i} as="li" t=${p}/>`)}</ul>
+      ${e.lab ? html`<a className="inline-link" href="#lab" onClick=${(ev) => { ev.preventDefault(); goTo('lab'); }}>Try a toy version of this pattern in the Lab</a>` : null}
+      <${Tags} items=${e.tags}/>
+    </article>`;
+}
+
 export function Experience() {
   return html`
     <${Section} id="experience" title="Experience" dek="Teaching cloud computing at ASU now, after nearly four years building the systems behind ADP's RUN payroll.">
       <h3 className="sub-title first">Arizona State University</h3>
       <div className="grid g-teach">
-        ${TEACHING.map((e) => html`
-          <article key=${e.id} className="card exp-card">
-            <header className="exp-head">
-              <span className="chip">${e.dates}</span>
-              <h3>${e.role}</h3>
-              <p className="org">${e.org}</p>
-              <p className="headline">${e.headline}</p>
-            </header>
-            <ul className="points">${e.points.map((p, i) => html`<${Rich} key=${i} as="li" t=${p}/>`)}</ul>
-            <${Tags} items=${e.tags}/>
-          </article>`)}
+        ${TEACHING.map((e) => html`<${RoleCard} key=${e.id} e=${e}/>`)}
       </div>
       <h3 className="sub-title">ADP</h3>
       <div className="grid g-exp">
-        ${EXPERIENCE.map((e) => html`
-          <article key=${e.id} className="card exp-card">
-            <header className="exp-head">
-              <span className="chip">${e.dates}</span>
-              <h3>${e.role}</h3>
-              <p className="org">${e.org}</p>
-              <p className="headline">${e.headline}</p>
-            </header>
-            <ul className="points">${e.points.map((p, i) => html`<${Rich} key=${i} as="li" t=${p}/>`)}</ul>
-            ${e.lab ? html`<a className="inline-link" href="#lab" onClick=${(ev) => { ev.preventDefault(); goTo('lab'); }}>Try a toy version of this pattern in the Lab</a>` : null}
-            <${Tags} items=${e.tags}/>
-          </article>`)}
+        ${EXPERIENCE.map((e) => html`<${RoleCard} key=${e.id} e=${e}/>`)}
       </div>
       <h3 className="sub-title">Recognition</h3>
       <div className="grid g-awards">
