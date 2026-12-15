@@ -1,0 +1,209 @@
+import { html, useState } from '../react.js';
+import { SITE, STATS, ABOUT, EDUCATION, EXPERIENCE, AWARDS, PROJECTS, PAPER, SKILLS } from '../data.js';
+import { FlDiagram, FaceDiagram } from './diagrams.js';
+import { Lab } from './lab.js';
+import { IconArrow, IconChevron, goTo } from './chrome.js';
+
+const Rich = ({ t, as = 'span', ...rest }) => html`<${as} ...${rest} dangerouslySetInnerHTML=${{ __html: t }}/>`;
+const Tags = ({ items, label = 'Technologies' }) => html`
+  <ul className="tag-row" aria-label=${label}>${items.map((t) => html`<li key=${t} className="tag">${t}</li>`)}</ul>`;
+
+function Section({ id, title, dek, children }) {
+  return html`
+    <section className="section" id=${id} aria-labelledby=${id + '-title'}>
+      <div className="wrap">
+        <header className="section-head">
+          <h2 id=${id + '-title'}>${title}</h2>
+          ${dek ? html`<p className="dek">${dek}</p>` : null}
+        </header>
+        ${children}
+      </div>
+    </section>`;
+}
+
+/* ---------- Hero with photo ---------- */
+function Photo() {
+  const [failed, setFailed] = useState(false);
+  return html`
+    <figure className="photo-card">
+      <div className="photo-frame">
+        ${failed
+          ? html`<div className="photo-fallback" aria-hidden="true"><span>YC</span></div>`
+          : html`<img src=${SITE.photo} alt="Portrait of Yash Ravindra Charde" width="480" height="600" onError=${() => setFailed(true)}/>`}
+      </div>
+      <figcaption><span className="pulse" aria-hidden="true"></span>${SITE.location}, open to roles</figcaption>
+    </figure>`;
+}
+
+export function Hero() {
+  return html`
+    <section className="hero" id="home" aria-labelledby="home-title">
+      <div className="wrap hero-grid">
+        <div className="hero-copy">
+          <p className="hero-role">// full-stack development, distributed systems & AI/ML</p>
+          <h1 id="home-title">${SITE.name}</h1>
+          <p className="lede">Software engineer with <b>3+ years</b> building production backend systems and full-stack features, now pursuing an <b>M.S. in Computer Science at Arizona State University</b> (4.00 GPA). At ADP I architected an event-driven platform that fans business events out to security tools over REST, IBM MQ, and Kafka, and saved <b>$180K a year</b> by moving 48,000+ clients to Local Delivery. I also build distributed ML systems on AWS and co-author research on latent reasoning in LLMs.</p>
+          <div className="cta-row">
+            <a className="btn btn-primary" href="#projects" onClick=${(e) => { e.preventDefault(); goTo('projects'); }}>See the work</a>
+            <a className="btn btn-ghost" href="#contact" onClick=${(e) => { e.preventDefault(); goTo('contact'); }}>Get in touch</a>
+            <a className="btn btn-ghost" href=${SITE.resumeRequest}>Request résumé</a>
+          </div>
+          ${/* Hero event-bus diagram intentionally removed from the React build; see git history (index.html, commit b59251d) if you want it back. */ null}
+        </div>
+        <${Photo}/>
+      </div>
+      <div className="wrap">
+        <dl className="stats">
+          ${STATS.map((s) => html`<div key=${s.l} className="stat card"><dt>${s.l}</dt><dd>${s.v}</dd></div>`)}
+        </dl>
+      </div>
+    </section>`;
+}
+
+/* ---------- About ---------- */
+export function About() {
+  return html`
+    <${Section} id="about" title="About" dek="Grounded in production, curious about research.">
+      <div className="grid g-about">
+        <article className="card card-story">
+          <h3 className="card-title">Background</h3>
+          ${ABOUT.map((p, i) => html`<${Rich} key=${i} as="p" t=${p}/>`)}
+        </article>
+        <article className="card">
+          <h3 className="card-title">Education</h3>
+          <p className="sub">${EDUCATION.degree}</p>
+          <dl className="facts">
+            ${EDUCATION.rows.map(([k, v]) => html`<div key=${k}><dt>${k}</dt><dd>${v}</dd></div>`)}
+          </dl>
+        </article>
+        <article className="card">
+          <h3 className="card-title">Coursework</h3>
+          <ul className="pill-list">${EDUCATION.coursework.map((c) => html`<li key=${c} className="pill">${c}</li>`)}</ul>
+        </article>
+      </div>
+    <//>`;
+}
+
+/* ---------- Experience ---------- */
+export function Experience() {
+  return html`
+    <${Section} id="experience" title="Experience" dek="Nearly four years at ADP, building the systems behind RUN payroll.">
+      <div className="grid g-exp">
+        ${EXPERIENCE.map((e) => html`
+          <article key=${e.id} className="card exp-card">
+            <header className="exp-head">
+              <span className="chip">${e.dates}</span>
+              <h3>${e.role}</h3>
+              <p className="org">${e.org}</p>
+              <p className="headline">${e.headline}</p>
+            </header>
+            <ul className="points">${e.points.map((p, i) => html`<${Rich} key=${i} as="li" t=${p}/>`)}</ul>
+            ${e.lab ? html`<a className="inline-link" href="#lab" onClick=${(ev) => { ev.preventDefault(); goTo('lab'); }}>Try a toy version of this pattern in the Lab</a>` : null}
+            <${Tags} items=${e.tags}/>
+          </article>`)}
+      </div>
+      <h3 className="sub-title">Recognition</h3>
+      <div className="grid g-awards">
+        ${AWARDS.map((a) => html`
+          <article key=${a.t} className="card award">
+            <h4>${a.t}</h4>
+            <p>${a.d}</p>
+          </article>`)}
+      </div>
+    <//>`;
+}
+
+/* ---------- Projects (expandable cards) ---------- */
+function Project({ p, Diagram }) {
+  const [open, setOpen] = useState(false);
+  const bodyId = 'proj-' + p.id;
+  return html`
+    <article className=${'card project' + (open ? ' is-open' : '')} aria-labelledby=${bodyId + '-t'}>
+      <h3 id=${bodyId + '-t'}>${p.title}</h3>
+      <p className="blurb">${p.blurb}</p>
+      <dl className="metrics">
+        ${p.metrics.map((m) => html`<div key=${m.l}><dt>${m.l}</dt><dd>${m.v}</dd></div>`)}
+      </dl>
+      <${Tags} items=${p.tags}/>
+      <button type="button" className="expand" aria-expanded=${open} aria-controls=${bodyId} onClick=${() => setOpen(!open)}>
+        ${open ? 'Hide details' : 'View details and architecture'}<${IconChevron}/>
+      </button>
+      <div className="project-more" id=${bodyId} hidden=${!open}>
+        <ul className="points">${p.points.map((t, i) => html`<${Rich} key=${i} as="li" t=${t}/>`)}</ul>
+        <figure className="diagram">
+          <div className="diagram-scroll" tabIndex="0" role="region" aria-label=${p.title + ' architecture diagram, scrolls sideways on small screens'}>
+            <${Diagram}/>
+          </div>
+          <figcaption>${p.caption}</figcaption>
+        </figure>
+      </div>
+    </article>`;
+}
+
+export function Projects() {
+  const D = { fl: FlDiagram, face: FaceDiagram };
+  return html`
+    <${Section} id="projects" title="Projects" dek="Distributed systems, applied to ML.">
+      <div className="grid g-proj">
+        ${PROJECTS.map((p) => html`<${Project} key=${p.id} p=${p} Diagram=${D[p.id]}/>`)}
+      </div>
+      <p className="more-link"><a className="inline-link" href=${SITE.repos} target="_blank" rel="noopener">More on GitHub</a></p>
+    <//>`;
+}
+
+/* ---------- Lab ---------- */
+export function LabSection() {
+  return html`
+    <${Section} id="lab" title="Lab" dek="A toy model of the delivery pattern from my ADP work. Send events, take a consumer down, and watch the retries keep going until it comes back.">
+      <${Lab}/>
+    <//>`;
+}
+
+/* ---------- Research ---------- */
+export function Research() {
+  return html`
+    <${Section} id="research" title="Research" dek="Co-authored work currently under review.">
+      <article className="card paper">
+        <h3>${PAPER.title}</h3>
+        <p className="authors">${PAPER.authors.map((a, i) => html`<span key=${a}>${a.startsWith('*') ? html`<b>${a.slice(1)}</b>` : a}${i < PAPER.authors.length - 1 ? ', ' : '. '}</span>`)}${PAPER.note}</p>
+        <p className="abstract">${PAPER.abstract}</p>
+        <span className="status">${PAPER.status}</span>
+      </article>
+    <//>`;
+}
+
+/* ---------- Skills ---------- */
+export function Skills() {
+  return html`
+    <${Section} id="skills" title="Skills" dek="The stack I build with.">
+      <div className="grid g-skills">
+        ${SKILLS.map((g) => html`
+          <article key=${g.g} className="card">
+            <h3 className="card-title">${g.g}</h3>
+            <ul className="pill-list">
+              ${g.items.map(([name, hl]) => html`<li key=${name} className=${'pill' + (hl ? ' hl' : '')}>${name}</li>`)}
+            </ul>
+          </article>`)}
+      </div>
+    <//>`;
+}
+
+/* ---------- Contact ---------- */
+export function Contact({ onCopy }) {
+  return html`
+    <${Section} id="contact" title="Contact" dek="Email is the quickest way to reach me. My résumé is available on request.">
+      <div className="grid g-contact">
+        <article className="card contact-main">
+          <h3 className="card-title">Email</h3>
+          <a className="email-big" href=${'mailto:' + SITE.email}>${SITE.email}</a>
+          <button className="btn btn-ghost" type="button" onClick=${onCopy}>Copy email</button>
+        </article>
+        <a className="card contact-link" href=${SITE.linkedin} target="_blank" rel="noopener">
+          <span className="lbl">LinkedIn</span><span className="val">linkedin.com/in/chardeyash</span><${IconArrow}/>
+        </a>
+        <a className="card contact-link" href=${SITE.github} target="_blank" rel="noopener">
+          <span className="lbl">GitHub</span><span className="val">github.com/Yash-Charde</span><${IconArrow}/>
+        </a>
+      </div>
+    <//>`;
+}

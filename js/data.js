@@ -1,0 +1,143 @@
+/* All site content lives here. Edit text, links and lists in this file;
+   the components in js/components/ only render it. */
+
+export const SITE = {
+  name: 'Yash Ravindra Charde',
+  short: 'Yash Charde',
+  email: 'yashcharde.asu@gmail.com',
+  linkedin: 'https://linkedin.com/in/chardeyash/',
+  github: 'https://github.com/Yash-Charde',
+  repos: 'https://github.com/Yash-Charde?tab=repositories',
+  location: 'Tempe, AZ',
+  // Résumé is shared on request (no public PDF link for now).
+  resumeRequest: 'mailto:yashcharde.asu@gmail.com?subject=R%C3%A9sum%C3%A9%20request',
+  avatar: 'assets/avatar.jpg',
+  // Put your photo at assets/photo.jpg (square or portrait works best).
+  photo: 'assets/photo.jpg',
+};
+
+/* The scrolling banner. Add or remove phrases freely. */
+export const TICKER = [
+  "Master's student",
+  'Software developer',
+  'Full-stack',
+  'Distributed systems',
+  'AI / ML',
+  'Event-driven architecture',
+  'AWS',
+  'Open to internships and full-time roles',
+];
+
+export const SECTIONS = [
+  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'lab', label: 'Lab' },
+  { id: 'research', label: 'Research' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'contact', label: 'Contact' },
+];
+
+export const STATS = [
+  { v: '3+', l: 'years experience' },
+  { v: '4.00', l: 'MS GPA' },
+  { v: '$180K', l: 'saved per year' },
+  { v: '48K+', l: 'clients migrated' },
+];
+
+export const ABOUT = [
+  'I spent nearly four years at <b>ADP</b> on RUN, its payroll and HR platform for small businesses. I started on the messaging backbone that keeps security tools in sync with every business event, then moved to client-facing work like invoice consolidation and year-end compliance tracking.',
+  'That work taught me to care about the unglamorous parts of production: retries, at-least-once delivery, and knowing exactly what happens when a consumer goes down.',
+  "I'm now doing an <b>M.S. in Computer Science at Arizona State University</b>, with coursework in cloud computing, data systems, and machine learning, and I'm co-authoring a paper on latent reasoning in large language models.",
+];
+
+export const EDUCATION = {
+  degree: 'M.S. Computer Science',
+  rows: [
+    ['School', 'Arizona State University'],
+    ['Duration', 'Aug 2025 – May 2027'],
+    ['GPA', '4.00 / 4.00'],
+    ['Location', 'Tempe, AZ'],
+  ],
+  coursework: ['Cloud Computing', 'Data Processing at Scale', 'Data Mining', 'Statistical ML', 'Knowledge Representation', 'Data Visualization', 'NLP'],
+};
+
+export const EXPERIENCE = [
+  {
+    id: 'senior',
+    role: 'Senior Member Technical',
+    org: 'ADP Private Limited, Hyderabad, India',
+    dates: 'Apr 2024 – Jun 2025',
+    headline: '48,000+ clients migrated, $180K saved a year',
+    points: [
+      'Built a consolidated invoices page in RUN with <b>React.js, Node.js, and REST APIs</b>: a responsive, mobile-friendly UI with consistent behavior across browsers and devices.',
+      'Shipped an end-to-end <b>Year-End Readiness Tracker</b> (React.js + ASP.NET Web API) giving clients a single dashboard for W-2 progress, deadlines, and required actions.',
+      'Optimized year-end billing and production workflows: cut billing processing time by <b>3 hours</b> and brought W-2 production down to <b>6 hours</b>. Migrated <b>48,000+ clients</b> to Local Delivery for <b>$180K</b> in annual savings.',
+    ],
+    tags: ['React.js', 'Node.js', 'ASP.NET Web API', 'REST'],
+  },
+  {
+    id: 'member',
+    role: 'Member Technical',
+    org: 'ADP Private Limited, Hyderabad, India',
+    dates: 'Jul 2021 – Mar 2024',
+    headline: 'Event-driven integration platform over REST, IBM MQ and Kafka',
+    points: [
+      'Architected an <b>event-driven integration platform</b> for GSO to receive, persist, and asynchronously fan out every RUN business event to downstream security consumers over REST, IBM MQ, and Kafka using shared integration contracts.',
+      'Maintained the core processing components, <b>MQReader</b> (consumer and dispatcher) and <b>BatchRetry</b> (retry and reprocessing), keeping delivery at-least-once and resilient across distributed messaging workflows.',
+      'Built <b>RED fraud alert</b> email notifications for security-sensitive events, and led production support, incident triage, and root-cause analysis on high-priority event pipelines.',
+      'Modernized the shipping details page, integrating delivery preferences into an MVC architecture to cut manual follow-ups and simplify the workflow.',
+    ],
+    tags: ['IBM MQ', 'Kafka', 'REST', 'MVC'],
+    lab: true,
+  },
+];
+
+export const AWARDS = [
+  { t: 'Team of the Quarter', d: 'For leading the Billing and Invoices initiative at ADP.' },
+  { t: '“Win as One” award', d: 'For contributions to the Year-End Health Tracker initiative at ADP.' },
+];
+
+export const PROJECTS = [
+  {
+    id: 'fl',
+    title: 'Federated Learning System on AWS Cloud and Edge',
+    blurb: 'Event-driven federated training across 10 EC2 workers and AWS IoT Greengrass edge devices.',
+    metrics: [{ v: '97.69%', l: 'cloud accuracy' }, { v: '97.39%', l: 'edge accuracy' }],
+    points: [
+      'Architected an end-to-end federated learning pipeline on <b>10 distributed EC2 workers</b> with an event-driven Lambda aggregator triggered via S3, training a LeNet-5 CNN on MNIST to <b>97.69% accuracy</b> with consistent round-over-round convergence and no polling overhead.',
+      'Extended the system to the edge with <b>AWS IoT Greengrass</b>, deploying custom MQTT-triggered components with scoped permissions for secure model uploads, sustaining <b>97.39% accuracy</b> in the edge deployment.',
+    ],
+    caption: 'Simplified architecture. Each round, workers train locally and the aggregator runs when updates land in S3.',
+    tags: ['AWS EC2', 'Lambda', 'S3', 'IoT Greengrass', 'PyTorch', 'Federated Learning'],
+  },
+  {
+    id: 'face',
+    title: 'Scalable Cloud-Native Face Recognition Pipeline on AWS',
+    blurb: 'Elastic web tier, SQS-decoupled PyTorch inference and a custom autoscaler that scales 0 to 15 instances.',
+    metrics: [{ v: '0 → 15', l: 'EC2 autoscaling' }, { v: '~3x', l: 'warm-cache speedup' }],
+    points: [
+      'Designed a multi-tier elastic pipeline, with a stateless EC2 web tier, SQS-decoupled PyTorch inference workers, and S3 + DynamoDB for storage, sustaining sub-second average latency across <b>100 concurrent requests</b> and scaling queues cleanly from 0 to peak and back.',
+      'Wrote a custom autoscaling controller in Python that scales the application tier from <b>0 to 15 EC2 instances</b> based on SQS queue depth, with DynamoDB result caching for a <b>~3x</b> warm-cache speedup.',
+    ],
+    caption: 'Simplified architecture. The queue decouples the web tier from inference, so workers scale with queue depth, not request rate.',
+    tags: ['AWS EC2', 'SQS', 'DynamoDB', 'PyTorch', 'Autoscaling', 'Python'],
+  },
+];
+
+export const PAPER = {
+  title: 'Robust Latent Reasoning in Large Language Models',
+  authors: ['A. V. Malarkkan', 'M. R. Choudhury', 'U. Byahut', '*Y. R. Charde', 'V. Gupta', 'Y. Fu'],
+  note: 'Carried out under the supervision of Dr. Yanjie Fu.',
+  abstract: 'Studies how large language models reason in latent space, and how that reasoning can be made more robust.',
+  // Update this line when the status changes.
+  status: 'Under review at NeurIPS 2026 and ICML 2026',
+};
+
+export const SKILLS = [
+  { g: 'Languages', items: [['Python', 1], ['JavaScript (ES6+)', 1], ['TypeScript', 1], ['C / C++'], ['C#'], ['Java'], ['PL/SQL'], ['SQL'], ['HTML / CSS']] },
+  { g: 'Frameworks & Libraries', items: [['React.js', 1], ['Node.js', 1], ['Express.js', 1], ['Angular'], ['ASP.NET Core'], ['Microservices'], ['RESTful APIs'], ['MVC'], ['Tailwind CSS'], ['Cypress'], ['D3.js'], ['PyTorch'], ['TensorFlow'], ['Scikit-learn'], ['OpenCV'], ['Pandas / NumPy']] },
+  { g: 'Cloud & Tools', items: [['AWS (EC2, S3, Lambda, DynamoDB, API Gateway)', 1], ['Docker'], ['Kubernetes'], ['Jenkins'], ['CI/CD'], ['Git / GitHub / Bitbucket']] },
+  { g: 'Practices & Platforms', items: [['Agile'], ['Jira'], ['Postman'], ['Splunk'], ['Figma'], ['Linux / Ubuntu']] },
+];

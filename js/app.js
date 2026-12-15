@@ -1,0 +1,73 @@
+import { html, ReactDOM, useState, useEffect, useRef, useCallback } from './react.js';
+import { SITE, SECTIONS } from './data.js';
+import { Header, Palette, useTheme, useScrollSpy, goTo } from './components/chrome.js';
+import { Chat } from './components/chat.js';
+import { Hero, About, Experience, Projects, LabSection, Research, Skills, Contact } from './components/sections.js';
+
+function App() {
+  const [theme, toggleTheme] = useTheme();
+  const active = useScrollSpy(SECTIONS.map((s) => s.id));
+  const [palette, setPalette] = useState(false);
+  const [chat, setChat] = useState(false);
+  const [toast, setToast] = useState('');
+  const toastTimer = useRef(null);
+
+  const say = useCallback((msg) => {
+    setToast(msg);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(''), 2200);
+  }, []);
+
+  const copyEmail = useCallback(() => {
+    const done = () => say('Email copied');
+    const fallback = () => {
+      const t = document.createElement('textarea');
+      t.value = SITE.email; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); done(); } catch (e) { say('Press Ctrl+C to copy: ' + SITE.email); }
+      t.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(SITE.email).then(done, fallback);
+    else fallback();
+  }, [say]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPalette((p) => !p); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
+  // honour a #hash on first load (e.g. /#projects)
+  useEffect(() => {
+    const id = location.hash.slice(1);
+    if (id && document.getElementById(id)) setTimeout(() => document.getElementById(id).scrollIntoView(), 50);
+  }, []);
+
+  const commands = [
+    ...SECTIONS.map((s) => ({ id: s.id, label: s.label, hint: 'Go to section', run: () => goTo(s.id) })),
+    { id: 'chat', label: 'Ask about Yash', hint: 'Open the chat assistant', run: () => setChat(true) },
+    { id: 'resume', label: 'Request résumé', hint: 'Opens an email', run: () => { window.location.href = SITE.resumeRequest; } },
+    { id: 'copy', label: 'Copy email', hint: SITE.email, run: copyEmail },
+    { id: 'linkedin', label: 'Open LinkedIn', hint: 'New tab', run: () => window.open(SITE.linkedin, '_blank', 'noopener') },
+    { id: 'github', label: 'Open GitHub', hint: 'New tab', run: () => window.open(SITE.github, '_blank', 'noopener') },
+    { id: 'theme', label: 'Switch theme', hint: theme === 'dark' ? 'To light' : 'To dark', run: toggleTheme },
+  ];
+
+  return html`
+    <a className="skip" href="#main">Skip to content</a>
+    <${Header} active=${active} theme=${theme} onTheme=${toggleTheme} onPalette=${() => setPalette(true)}/>
+    <main id="main">
+      <${Hero}/><${About}/><${Experience}/><${Projects}/><${LabSection}/><${Research}/><${Skills}/><${Contact} onCopy=${copyEmail}/>
+    </main>
+    <footer className="site-footer">
+      <span>${SITE.name}, ${SITE.location}</span>
+      <a href="#home" onClick=${(e) => { e.preventDefault(); goTo('home'); }}>Back to top</a>
+    </footer>
+    <${Palette} open=${palette} onClose=${() => setPalette(false)} commands=${commands}/>
+    <${Chat} open=${chat} setOpen=${setChat}/>
+    <div className=${'toast' + (toast ? ' show' : '')} id="toast" role="status" aria-live="polite">${toast}</div>`;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
