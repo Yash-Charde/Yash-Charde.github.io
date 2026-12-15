@@ -79,6 +79,7 @@ export const EDUCATION = {
 export const ORGS = {
   neon: { name: 'NEON (National Education Opportunity Network)', short: 'NEON', logo: 'assets/logos/neon.png', href: 'https://www.linkedin.com/company/national-education-opportunity-network/home/' },
   asule: { name: 'ASU Learning Enterprise', short: 'ASU LE', logo: 'assets/logos/asu-learning-enterprise.png', href: 'https://www.linkedin.com/company/asu-learning-enterprise/home/' },
+  fulton: { name: 'Ira A. Fulton Schools of Engineering, ASU', short: 'Fulton', logo: 'assets/logos/asu-fulton.png', href: 'https://engineering.asu.edu/', site: true },
   adp: { name: 'ADP', short: 'ADP', logo: 'assets/logos/adp.png', href: 'https://www.linkedin.com/company/adp/home/' },
 };
 
@@ -114,7 +115,8 @@ export const TEACHING = [
   {
     id: 'krr',
     role: 'Graduate Student Grader, Knowledge Representation and Reasoning',
-    org: 'School of Computing and Augmented Intelligence, ASU',
+    org: 'School of Computing and Augmented Intelligence, Ira A. Fulton Schools of Engineering, ASU',
+    orgs: ['fulton'],
     dates: 'Aug 2026 – Dec 2026',
     headline: 'Lead grader for the graduate coursework',
     points: [

@@ -90,7 +90,7 @@ function OrgLogo({ k }) {
   const [failed, setFailed] = useState(false);
   return html`
     <a className=${'org-logo' + (failed ? ' is-text' : '')} href=${o.href} target="_blank" rel="noopener"
-       aria-label=${o.name + ' on LinkedIn (opens in a new tab)'} title=${o.name + ' on LinkedIn'}>
+       aria-label=${o.name + (o.site ? ' website' : ' on LinkedIn') + ' (opens in a new tab)'} title=${o.name + (o.site ? ' website' : ' on LinkedIn')}>
       ${failed ? html`<span aria-hidden="true">${o.short}</span>` : html`<img src=${o.logo} alt="" onError=${() => setFailed(true)}/>`}
     </a>`;
 }
