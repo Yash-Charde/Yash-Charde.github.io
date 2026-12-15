@@ -88,10 +88,10 @@ const TOPICS = [
   },
   {
     id: 'research',
-    words: ['research', 'paper', 'publication', 'publications', 'published', 'neurips', 'icml', 'llm', 'llms', 'latent', 'reasoning', 'professor', 'advisor', 'fu'],
+    words: ['research', 'paper', 'publication', 'publications', 'published', 'neurips', 'icml', 'arxiv', 'tilr', 'interpretability', 'workshop', 'invariant', 'llm', 'llms', 'latent', 'reasoning', 'professor', 'advisor', 'fu'],
     answer: () => ({
-      text: `Yash co-authored "${PAPER.title}". ${PAPER.abstract} ${PAPER.note} Status: ${PAPER.status.charAt(0).toLowerCase() + PAPER.status.slice(1)}.`,
-      go: [go('research', 'See research')],
+      text: `Yash co-authored "${PAPER.title}", a poster at the ${PAPER.venue.replace(' (poster)', '')}. ${PAPER.summary} ${PAPER.method}`,
+      go: [go('research', 'See research'), { href: PAPER.link, label: 'Read on arXiv' }],
     }),
   },
   {

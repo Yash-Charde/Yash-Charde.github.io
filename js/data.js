@@ -49,7 +49,7 @@ export const STATS = [
 export const ABOUT = [
   'I spent nearly four years at <b>ADP</b> on RUN, its payroll and HR platform for small businesses. I started on the messaging backbone that keeps security tools in sync with every business event, then moved to client-facing work like invoice consolidation and year-end compliance tracking.',
   'That work taught me to care about the unglamorous parts of production: retries, at-least-once delivery, and knowing exactly what happens when a consumer goes down.',
-  "I'm now doing an <b>M.S. in Computer Science at Arizona State University</b>, with coursework in cloud computing, data systems, and machine learning, and I'm co-authoring a paper on latent reasoning in large language models.",
+  "I'm now doing an <b>M.S. in Computer Science at Arizona State University</b>, with coursework in cloud computing, data systems, and machine learning, and I co-authored a paper on invariant reasoning directions in language models, presented at the ICML 2026 Mechanistic Interpretability Workshop.",
 ];
 
 export const EDUCATION = {
@@ -127,12 +127,15 @@ export const PROJECTS = [
 ];
 
 export const PAPER = {
-  title: 'Robust Latent Reasoning in Large Language Models',
-  authors: ['A. V. Malarkkan', 'M. R. Choudhury', 'U. Byahut', '*Y. R. Charde', 'V. Gupta', 'Y. Fu'],
-  note: 'Carried out under the supervision of Dr. Yanjie Fu.',
-  abstract: 'Studies how large language models reason in latent space, and how that reasoning can be made more robust.',
-  // Update this line when the status changes.
-  status: 'Under review at NeurIPS 2026 and ICML 2026',
+  title: 'Invariant Reasoning Directions in Latent Trajectories of Language Models',
+  authors: ['Arun Vignesh Malarkkan', 'Manan Roy Choudhury', 'Utkarsh Byahut', '*Yash Ravindra Charde', 'Vivek Gupta', 'Yanjie Fu'],
+  venue: 'Mechanistic Interpretability Workshop, ICML 2026 (poster)',
+  published: 'June 2026',
+  link: 'https://arxiv.org/html/2606.29164v1',
+  linkLabel: 'Read the paper on arXiv',
+  summary: 'Latent reasoning models do multi-step inference directly in hidden-state space. We show that their reasoning trajectories contain a few stable, low-dimensional directions that carry transferable reasoning behavior, mixed with unstable instance-specific variation.',
+  method: 'We introduce TILR (Trajectory-Invariant Latent Refinement), a training-free intervention that learns this invariant subspace and steers latent updates within it. Across six reasoning benchmarks, TILR improves answer consistency under paraphrase by about 10% and cuts latent trajectory variance by up to 50%, while preserving accuracy.',
+  tags: ['Mechanistic interpretability', 'Latent reasoning', 'LLMs', 'Causal interventions', 'Feature geometry'],
 };
 
 export const SKILLS = [

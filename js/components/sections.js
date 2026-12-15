@@ -42,7 +42,7 @@ export function Hero() {
         <div className="hero-copy">
           <p className="hero-role">// full-stack development, distributed systems & AI/ML</p>
           <h1 id="home-title">${SITE.name}</h1>
-          <p className="lede">Software engineer with <b>3+ years</b> building production backend systems and full-stack features, now pursuing an <b>M.S. in Computer Science at Arizona State University</b> (4.00 GPA). At ADP I architected an event-driven platform that fans business events out to security tools over REST, IBM MQ, and Kafka, and saved <b>$180K a year</b> by moving 48,000+ clients to Local Delivery. I also build distributed ML systems on AWS and co-author research on latent reasoning in LLMs.</p>
+          <p className="lede">Software engineer with <b>3+ years</b> building production backend systems and full-stack features, now pursuing an <b>M.S. in Computer Science at Arizona State University</b> (4.00 GPA). At ADP I architected an event-driven platform that fans business events out to security tools over REST, IBM MQ, and Kafka, and saved <b>$180K a year</b> by moving 48,000+ clients to Local Delivery. I also build distributed ML systems on AWS and co-authored an ICML 2026 workshop paper on latent reasoning in LLMs.</p>
           <div className="cta-row">
             <a className="btn btn-primary" href="#projects" onClick=${(e) => { e.preventDefault(); goTo('projects'); }}>See the work</a>
             <a className="btn btn-ghost" href="#contact" onClick=${(e) => { e.preventDefault(); goTo('contact'); }}>Get in touch</a>
@@ -162,12 +162,18 @@ export function LabSection() {
 /* ---------- Research ---------- */
 export function Research() {
   return html`
-    <${Section} id="research" title="Research" dek="Co-authored work currently under review.">
+    <${Section} id="research" title="Research" dek="Published at the ICML 2026 Mechanistic Interpretability Workshop.">
       <article className="card paper">
-        <h3>${PAPER.title}</h3>
-        <p className="authors">${PAPER.authors.map((a, i) => html`<span key=${a}>${a.startsWith('*') ? html`<b>${a.slice(1)}</b>` : a}${i < PAPER.authors.length - 1 ? ', ' : '. '}</span>`)}${PAPER.note}</p>
-        <p className="abstract">${PAPER.abstract}</p>
-        <span className="status">${PAPER.status}</span>
+        <div className="paper-meta">
+          <span className="status">${PAPER.venue}</span>
+          <span className="paper-date">${PAPER.published}</span>
+        </div>
+        <h3><a href=${PAPER.link} target="_blank" rel="noopener">${PAPER.title}</a></h3>
+        <p className="authors">${PAPER.authors.map((a, i) => html`<span key=${a}>${a.startsWith('*') ? html`<b>${a.slice(1)}</b>` : a}${i < PAPER.authors.length - 1 ? ', ' : ''}</span>`)}</p>
+        <p className="abstract">${PAPER.summary}</p>
+        <p className="abstract">${PAPER.method}</p>
+        <${Tags} items=${PAPER.tags} label="Topics"/>
+        <a className="btn btn-primary paper-btn" href=${PAPER.link} target="_blank" rel="noopener">${PAPER.linkLabel}<${IconArrow}/></a>
       </article>
     <//>`;
 }
