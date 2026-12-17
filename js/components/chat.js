@@ -144,12 +144,41 @@ export function Chat({ open, setOpen }) {
     let seen = false;
     try { seen = sessionStorage.getItem('bubbleSeen') === '1'; } catch (e) {}
     const t1 = setTimeout(() => {
-      setWave(true);
       if (!seen) { setBubble(true); try { sessionStorage.setItem('bubbleSeen', '1'); } catch (e) {} }
     }, 1500);
-    const t2 = setTimeout(() => setWave(false), 4300);
     const t3 = setTimeout(() => setBubble(false), 7500);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+    return () => { clearTimeout(t1); clearTimeout(t3); };
+  }, []);
+
+  // Wave every 5 seconds (each wave lasts ~2.6 s) while the chat is closed.
+  useEffect(() => {
+    if (open) { setWave(false); return; }
+    let off;
+    const doWave = () => {
+      if (document.hidden) return;
+      setWave(true);
+      off = setTimeout(() => setWave(false), 2700);
+    };
+    let every;
+    const first = setTimeout(() => { doWave(); every = setInterval(doWave, 5000); }, 1500);
+    return () => { clearTimeout(first); clearInterval(every); clearTimeout(off); };
+  }, [open]);
+
+  // Scroll effect: the robot drops a little while you scroll down and lifts
+  // while you scroll up, then springs back when scrolling stops.
+  const [drift, setDrift] = useState(0);
+  useEffect(() => {
+    let lastY = window.scrollY, idle;
+    const onScroll = () => {
+      const dy = window.scrollY - lastY;
+      lastY = window.scrollY;
+      if (!dy || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      setDrift(Math.max(-18, Math.min(18, dy * 0.6)));
+      clearTimeout(idle);
+      idle = setTimeout(() => setDrift(0), 140);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); clearTimeout(idle); };
   }, []);
 
   // What the bot remembers for "tell me more".
@@ -204,12 +233,12 @@ export function Chat({ open, setOpen }) {
         <section className="chat-panel" role="dialog" aria-label="Ask about Yash" aria-modal=${phone ? "true" : "false"}
           onKeyDown=${(e) => { if (e.key === 'Escape') setOpen(false); }}>
           <div className="chat-head">
-            <div className="chat-id"><span className="bot-badge"><${Robot} busy=${typing}/></span><div><h2>Ask about Yash</h2><p>Answers come from this site</p></div></div>
+            <div className="chat-id"><span className="bot-badge"><${Robot} busy=${typing}/></span><div><h2>Ask about Yash</h2></div></div>
             <div className="chat-head-tools">
-            <button type="button" className="new-chat" onClick=${newChat} disabled=${msgs.length < 2}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New chat
+            <button type="button" className="icon-btn has-tip" data-tip="Clear chat" onClick=${newChat} disabled=${msgs.length < 2} aria-label="Clear chat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
             </button>
-            <button type="button" className="icon-btn" onClick=${() => setOpen(false)} aria-label="Close chat">
+            <button type="button" className="icon-btn has-tip" data-tip="Close chat" onClick=${() => setOpen(false)} aria-label="Close chat">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
             </button>
             </div>
@@ -244,13 +273,14 @@ export function Chat({ open, setOpen }) {
       ${bubble && !open ? html`
         <div className="chat-bubble">
           <button type="button" className="bubble-main" onClick=${() => { setBubble(false); setOpen(true); }}>
-            <b>Ask me about Yash!</b><span>Projects, skills, experience…</span>
+            <b>Ask me about Yash!</b>
           </button>
           <button type="button" className="bubble-x" onClick=${() => setBubble(false)} aria-label="Dismiss message">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>` : null}
       <button type="button" ref=${btn} className=${'chat-fab' + (open ? ' is-open' : '')} aria-expanded=${open}
+        style=${{ '--drift': drift + 'px', '--tilt': (drift * 0.5) + 'deg' }}
         aria-label=${open ? 'Close chat' : 'Ask about Yash, chat assistant'}
         onClick=${() => { setBubble(false); setOpen(!open); }}>
         ${open
