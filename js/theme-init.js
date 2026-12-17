@@ -1,5 +1,12 @@
 /* Runs in <head> before first paint so the page never flashes the wrong theme.
    Order of precedence: saved choice, then OS preference, then dark. */
+// Don't let the browser restore the old scroll position on refresh.
+try {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  // Drop any #section from the address so the page always opens at the top.
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+} catch (e) {}
+
 (function () {
   var theme = 'dark';
   try {

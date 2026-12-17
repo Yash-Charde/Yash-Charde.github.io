@@ -39,10 +39,10 @@ function App() {
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
-  // honour a #hash on first load (e.g. /#projects)
+  // Always start at the top on load or refresh (no jumping to the last section).
   useEffect(() => {
-    const id = location.hash.slice(1);
-    if (id && document.getElementById(id)) setTimeout(() => document.getElementById(id).scrollIntoView(), 50);
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    window.scrollTo(0, 0);
   }, []);
 
   const commands = [

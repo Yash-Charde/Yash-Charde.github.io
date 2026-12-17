@@ -752,15 +752,15 @@ button{font:inherit;color:inherit;}
      then the typed role, intro and buttons full width underneath. */
   .hero-grid{
     grid-template-columns:clamp(120px,32vw,220px) minmax(0,1fr);
-    grid-template-areas:"photo name" "photo caption" "role role" "lede lede" "cta cta";
+    grid-template-areas:"photo role" "photo name" "photo caption" "lede lede" "cta cta";
     gap:0 20px;align-items:center;
   }
   .hero-copy,.photo-card{display:contents;}
   .photo-frame{grid-area:photo;animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
-  .hero h1{grid-area:name;align-self:end;margin:0 0 10px;font-size:clamp(1.7rem,7.4vw,3.4rem);}
+  .hero-role{grid-area:role;align-self:end;margin:0 0 8px;font-size:clamp(.7rem,3.3vw,.9rem);}
+  .hero h1{grid-area:name;align-self:center;margin:0 0 10px;font-size:clamp(1.7rem,7.4vw,3.4rem);}
   .photo-card figcaption{grid-area:caption;align-self:start;margin-top:0;}
-  .hero-role{grid-area:role;margin:28px 0 14px;}
-  .lede{grid-area:lede;}
+  .lede{grid-area:lede;margin-top:24px;}
   .cta-row{grid-area:cta;}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr));}
   .g-about,.g-exp,.g-teach,.g-proj,.g-skills,.g-awards{grid-template-columns:1fr;}
