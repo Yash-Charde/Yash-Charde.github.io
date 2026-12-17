@@ -24,7 +24,7 @@ function hookPointer() {
       const dy = y - (r.top + r.height * 0.48);
       const d = Math.hypot(dx, dy) || 1;
       const k = Math.min(1, d / 160);          // closer cursor = smaller offset
-      g.style.transform = `translate(${((dx / d) * 3 * k).toFixed(2)}px, ${((dy / d) * 2 * k).toFixed(2)}px)`;
+      g.style.transform = `translate(${((dx / d) * 5 * k).toFixed(2)}px, ${((dy / d) * 3.5 * k).toFixed(2)}px)`;
     });
   };
   window.addEventListener('pointermove', (e) => {
@@ -33,29 +33,62 @@ function hookPointer() {
   }, { passive: true });
 }
 
-export function Robot({ busy }) {
+/* 3D-style robot, drawn in SVG: gradients shade the helmet and body,
+   highlights add gloss. Eyes follow the cursor and blink, the antenna light
+   pulses, the mouth moves while the bot is "typing", and the right arm waves
+   when `wave` is true. Gradient ids are unique per robot on the page. */
+let robotCount = 0;
+export function Robot({ busy, wave }) {
   const track = useRef(null);
+  const uid = useRef('rb' + (++robotCount)).current;
   useEffect(() => {
     const g = track.current;
     if (!g) return;
     robots.add(g); hookPointer();
     return () => robots.delete(g);
   }, []);
+  const u = (n) => `url(#${uid}-${n})`;
   return html`
-  <svg className=${'robot' + (busy ? ' is-busy' : '')} viewBox="0 0 48 48" aria-hidden="true">
-    <line className="rb-stalk" x1="24" y1="5" x2="24" y2="11"/>
-    <circle className="rb-light" cx="24" cy="5" r="3"/>
-    <rect className="rb-ear" x="3" y="20" width="5" height="11" rx="2"/>
-    <rect className="rb-ear" x="40" y="20" width="5" height="11" rx="2"/>
-    <rect className="rb-head" x="7" y="11" width="34" height="29" rx="9"/>
-    <rect className="rb-visor" x="11" y="16" width="26" height="14" rx="6"/>
-    <g className="rb-track" ref=${track}>
-      <g className="rb-eyes">
-        <circle className="rb-eye" cx="18" cy="23" r="3"/>
-        <circle className="rb-eye" cx="30" cy="23" r="3"/>
+  <svg className=${'robot' + (busy ? ' is-busy' : '') + (wave ? ' is-waving' : '')} viewBox="0 -6 120 126" aria-hidden="true">
+    <defs>
+      <radialGradient id=${uid + '-shell'} cx="38%" cy="28%" r="80%"><stop offset="0" stopColor="#ffffff"/><stop offset=".55" stopColor="#e9edf2"/><stop offset="1" stopColor="#b9c2cd"/></radialGradient>
+      <radialGradient id=${uid + '-body'} cx="40%" cy="25%" r="85%"><stop offset="0" stopColor="#ffffff"/><stop offset=".6" stopColor="#e3e8ee"/><stop offset="1" stopColor="#aeb8c4"/></radialGradient>
+      <linearGradient id=${uid + '-visor'} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a3442"/><stop offset="1" stopColor="#0c1118"/></linearGradient>
+      <radialGradient id=${uid + '-eye'} cx="50%" cy="45%" r="60%"><stop offset="0" stopColor="#eafff9"/><stop offset=".35" stopColor="#4fd1b5"/><stop offset="1" stopColor="#1b7f6c"/></radialGradient>
+      <radialGradient id=${uid + '-ear'} cx="35%" cy="30%" r="75%"><stop offset="0" stopColor="#f7f9fb"/><stop offset="1" stopColor="#9aa6b4"/></radialGradient>
+      <radialGradient id=${uid + '-glow'} cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#4fd1b5" stopOpacity=".55"/><stop offset="1" stopColor="#4fd1b5" stopOpacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="60" cy="112" rx="30" ry="5" fill="#0b1220" opacity=".18"/>
+    <g className="rb-figure">
+      <path d="M34 86c0-12 11-20 26-20s26 8 26 20v8c0 9-11 15-26 15s-26-6-26-15z" fill=${u('body')}/>
+      <rect x="48" y="82" width="24" height="9" rx="4.5" fill="#141b24"/>
+      <circle className="rb-dot d1" cx="54" cy="86.5" r="1.8" fill="#f2a93b"/>
+      <circle className="rb-dot d2" cx="60" cy="86.5" r="1.8" fill="#4fd1b5"/>
+      <circle className="rb-dot d3" cx="66" cy="86.5" r="1.8" fill="#ffffff"/>
+      <ellipse cx="30" cy="92" rx="6.5" ry="11" fill=${u('ear')} transform="rotate(18 30 92)"/>
+      <circle cx="27" cy="101" r="4" fill="#c7d0da"/>
+      <rect x="52" y="62" width="16" height="7" rx="3" fill="#2a3442"/>
+      <line x1="60" y1="1" x2="60" y2="12" stroke="#9aa6b4" strokeWidth="3" strokeLinecap="round"/>
+      <circle cx="60" cy="0" r="8" fill=${u('glow')} className="rb-glow"/>
+      <circle cx="60" cy="0" r="3.8" fill="#f2a93b" className="rb-light"/>
+      <circle cx="20" cy="42" r="9" fill=${u('ear')}/><circle cx="20" cy="42" r="5" fill="#141b24"/><circle cx="20" cy="42" r="3" fill="none" stroke="#4fd1b5" strokeWidth="1.6"/>
+      <circle cx="100" cy="42" r="9" fill=${u('ear')}/><circle cx="100" cy="42" r="5" fill="#141b24"/><circle cx="100" cy="42" r="3" fill="none" stroke="#4fd1b5" strokeWidth="1.6"/>
+      <ellipse cx="60" cy="42" rx="38" ry="33" fill=${u('shell')}/>
+      <rect x="31" y="27" width="58" height="34" rx="17" fill=${u('visor')}/>
+      <path d="M38 33c8-5 32-6 44 0" stroke="#ffffff" strokeOpacity=".22" strokeWidth="3" strokeLinecap="round" fill="none"/>
+      <g className="rb-track" ref=${track}>
+        <g className="rb-eyes">
+          <circle cx="48" cy="43" r="6.5" fill=${u('eye')}/><circle cx="72" cy="43" r="6.5" fill=${u('eye')}/>
+          <circle cx="46.2" cy="41" r="1.8" fill="#fff"/><circle cx="70.2" cy="41" r="1.8" fill="#fff"/>
+        </g>
+      </g>
+      <path className="rb-mouth" d="M53 52.5q7 5 14 0" stroke="#e8fbf6" strokeWidth="2.2" strokeLinecap="round" fill="none"/>
+      <ellipse cx="44" cy="19" rx="13" ry="5" fill="#fff" opacity=".7" transform="rotate(-14 44 19)"/>
+      <g className="rb-arm">
+        <ellipse cx="90" cy="92" rx="6.5" ry="11" fill=${u('ear')} transform="rotate(-18 90 92)"/>
+        <circle cx="93" cy="101" r="4" fill="#c7d0da"/>
       </g>
     </g>
-    <rect className="rb-mouth" x="18" y="33" width="12" height="3" rx="1.5"/>
   </svg>`;
 }
 
@@ -102,6 +135,22 @@ export function Chat({ open, setOpen }) {
   }, [open]);
 
   useEffect(() => { if (logEnd.current) logEnd.current.scrollIntoView({ block: 'end' }); }, [msgs, typing]);
+
+  // Greeting bubble: appears once per visit ~1.5 s after load, stays ~6 s.
+  // The robot waves while it appears.
+  const [bubble, setBubble] = useState(false);
+  const [wave, setWave] = useState(false);
+  useEffect(() => {
+    let seen = false;
+    try { seen = sessionStorage.getItem('bubbleSeen') === '1'; } catch (e) {}
+    const t1 = setTimeout(() => {
+      setWave(true);
+      if (!seen) { setBubble(true); try { sessionStorage.setItem('bubbleSeen', '1'); } catch (e) {} }
+    }, 1500);
+    const t2 = setTimeout(() => setWave(false), 4300);
+    const t3 = setTimeout(() => setBubble(false), 7500);
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+  }, []);
 
   // What the bot remembers for "tell me more".
   const ctx = useRef({});
@@ -192,13 +241,21 @@ export function Chat({ open, setOpen }) {
             <button type="submit" className="btn btn-primary" disabled=${!text.trim() || typing}>Send</button>
           </form>
         </section>` : null}
+      ${bubble && !open ? html`
+        <div className="chat-bubble">
+          <button type="button" className="bubble-main" onClick=${() => { setBubble(false); setOpen(true); }}>
+            <b>Ask me about Yash!</b><span>Projects, skills, experience…</span>
+          </button>
+          <button type="button" className="bubble-x" onClick=${() => setBubble(false)} aria-label="Dismiss message">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>` : null}
       <button type="button" ref=${btn} className=${'chat-fab' + (open ? ' is-open' : '')} aria-expanded=${open}
         aria-label=${open ? 'Close chat' : 'Ask about Yash, chat assistant'}
-        onClick=${() => setOpen(!open)}>
+        onClick=${() => { setBubble(false); setOpen(!open); }}>
         ${open
-          ? html`<span className="fab-x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>`
-          : html`<span className="bot-badge" aria-hidden="true"><${Robot}/></span>`}
-        <span>${open ? 'Close chat' : 'Ask about Yash'}</span>
+          ? html`<span className="fab-x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>`
+          : html`<${Robot} wave=${wave}/>`}
       </button>
     </div>`;
 }
