@@ -699,7 +699,28 @@ button{font:inherit;color:inherit;}
   border:0;border-radius:50%;background:none;cursor:pointer;
   transition:transform .15s ease;filter:drop-shadow(0 8px 14px rgba(0,0,0,.28));
 }
-.chat-fab:not(.is-open):hover{transform:translateY(-3px);}
+.chat-fab{position:relative;transform-origin:50% -60px;}
+.chat-fab .robot{position:relative;z-index:2;transition:transform .2s ease;}
+.chat-fab.is-carried,.chat-fab.is-jet,.chat-fab.is-para,.chat-fab.is-land{transition:none;}
+.chat-fab.is-carried .robot{transform:rotate(-8deg);}
+.chat-fab.is-jet .robot{transform:rotate(4deg);}
+.fab-chute{position:absolute;left:50%;bottom:62px;width:120px;height:110px;z-index:1;pointer-events:none;
+  transform:translateX(-50%) scale(.2);transform-origin:50% 100%;opacity:0;transition:transform .35s cubic-bezier(.3,1.5,.5,1),opacity .2s;}
+.chat-fab.is-para .fab-chute{opacity:1;transform:translateX(-50%) scale(1);}
+.chat-fab.is-para{animation:chute-sway 1.6s ease-in-out infinite;}
+@keyframes chute-sway{0%,100%{rotate:-6deg;}50%{rotate:6deg;}}
+.chute-canopy{fill:var(--amber);stroke:#d98d1f;stroke-width:1.5;}
+.chute-stripe{fill:none;stroke:var(--teal);stroke-width:7;opacity:.85;}
+.chute-lines line{stroke:#9aa6b4;stroke-width:1.2;}
+.fab-jet{position:absolute;left:50%;top:76px;width:44px;height:60px;transform:translateX(-50%);opacity:0;transition:opacity .15s;z-index:1;pointer-events:none;}
+.chat-fab.is-jet .fab-jet{opacity:1;}
+.jet-nozzle{fill:#5a6573;}
+.flame{transform-origin:50% 0;animation:flick .12s ease-in-out infinite alternate;}
+.flame.f2{animation-duration:.09s;}
+@keyframes flick{from{transform:scaleY(.8) scaleX(.95);}to{transform:scaleY(1.15) scaleX(1.05);}}
+.chat-fab.is-land .robot{animation:robot-land .45s cubic-bezier(.3,1.6,.5,1);}
+@keyframes robot-land{30%{transform:translateY(3px) scaleY(.9);}}
+.chat-fab:not(.is-open):not(.is-carried):not(.is-jet):not(.is-para):hover .robot{transform:translateY(-3px);}
 .chat-fab .robot{width:84px;height:84px;}
 .chat-fab.is-open{width:52px;height:52px;background:var(--amber);color:#14100a;filter:none;box-shadow:0 8px 24px rgba(0,0,0,.35);}
 .chat-bubble{

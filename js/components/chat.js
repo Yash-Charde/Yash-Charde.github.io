@@ -165,6 +165,54 @@ export function Chat({ open, setOpen }) {
   }, [open]);
 
 
+  // Desktop scroll flight: scrolling down, the robot rides up with the page;
+  // scrolling up, it jets up. It parks below the header, and when scrolling
+  // stops it parachutes back to its corner. Off on phones and for Reduce Motion.
+  useEffect(() => {
+    const fab = btn.current;
+    if (!fab || open) return;
+    const ok = window.matchMedia('(min-width: 761px) and (hover: hover)');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const PARK = 192;                       // px from the top: clear of header + parachute
+    const SPEED = 150;                      // parachute speed, px per second
+    let y = 0, last = window.scrollY, idle = null, raf = 0, mode = 'rest';
+    const minY = () => -Math.max(0, fab.getBoundingClientRect().bottom - y - fab.offsetHeight - PARK);
+    const setMode = (m) => {
+      if (m === mode) return;
+      fab.classList.remove('is-carried', 'is-jet', 'is-para', 'is-land');
+      if (m !== 'rest') fab.classList.add('is-' + m);
+      mode = m;
+    };
+    const place = () => { fab.style.transform = y ? `translateY(${y.toFixed(1)}px)` : ''; };
+    const fall = () => {
+      if (y >= -1) { y = 0; place(); setMode('rest'); return; }
+      setMode('para');
+      let prev = performance.now();
+      const step = (now) => {
+        y = Math.min(0, y + SPEED * (now - prev) / 1000); prev = now; place();
+        if (y < 0) raf = requestAnimationFrame(step);
+        else { setMode('land'); setTimeout(() => { if (mode === 'land') setMode('rest'); }, 500); }
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const onScroll = () => {
+      const dy = window.scrollY - last; last = window.scrollY;
+      if (!dy || !ok.matches || calm.matches) return;
+      cancelAnimationFrame(raf);
+      setBubble(false);
+      y = Math.max(minY(), dy > 0 ? y - dy : y + dy * 0.9);
+      setMode(dy > 0 ? 'carried' : 'jet');
+      place();
+      clearTimeout(idle); idle = setTimeout(fall, 180);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf); clearTimeout(idle);
+      fab.style.transform = ''; fab.classList.remove('is-carried', 'is-jet', 'is-para', 'is-land');
+    };
+  }, [open]);
+
   // What the bot remembers for "tell me more".
   const ctx = useRef({});
 
@@ -268,7 +316,18 @@ export function Chat({ open, setOpen }) {
         onClick=${() => { setBubble(false); setOpen(!open); }}>
         ${open
           ? html`<span className="fab-x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>`
-          : html`<${Robot} wave=${wave}/>`}
+          : html`
+            <svg className="fab-chute" viewBox="0 0 120 110" aria-hidden="true">
+              <path d="M6 46 Q60 -18 114 46 Q100 38 87 46 Q74 38 60 46 Q46 38 33 46 Q20 38 6 46Z" className="chute-canopy"/>
+              <path d="M33 46 Q46 6 60 2 M87 46 Q74 6 60 2" className="chute-stripe"/>
+              <g className="chute-lines"><line x1="8" y1="46" x2="50" y2="104"/><line x1="33" y1="46" x2="54" y2="104"/><line x1="87" y1="46" x2="66" y2="104"/><line x1="112" y1="46" x2="70" y2="104"/></g>
+            </svg>
+            <${Robot} wave=${wave}/>
+            <svg className="fab-jet" viewBox="0 0 44 60" aria-hidden="true">
+              <rect x="9" y="0" width="10" height="9" rx="3" className="jet-nozzle"/><rect x="25" y="0" width="10" height="9" rx="3" className="jet-nozzle"/>
+              <g className="flame"><path d="M10 8 Q14 40 14 44 Q14 40 18 8Z" fill="#ffb347"/><path d="M12 8 Q14 28 14 30 Q14 28 16 8Z" fill="#fff3c4"/></g>
+              <g className="flame f2"><path d="M26 8 Q30 40 30 44 Q30 40 34 8Z" fill="#ffb347"/><path d="M28 8 Q30 28 30 30 Q30 28 32 8Z" fill="#fff3c4"/></g>
+            </svg>`}
       </button>
     </div>`;
 }
