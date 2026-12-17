@@ -5,7 +5,43 @@ import { SITE } from '../data.js';
 
 /* Robot face for the chat button and header. Eyes blink; the antenna
    light pulses; while the bot is "typing" the mouth animates. */
-export const Robot = ({ busy }) => html`
+/* All robots share one pointer listener; each moves its eyes toward the
+   cursor (up to 3px inside the visor). Blinking stays on the inner group. */
+const robots = new Set();
+let pointerHooked = false;
+function hookPointer() {
+  if (pointerHooked) return;
+  pointerHooked = true;
+  let x = 0, y = 0, queued = false;
+  const update = () => {
+    queued = false;
+    robots.forEach((g) => {
+      const svg = g.ownerSVGElement;
+      if (!svg || !svg.isConnected) return;
+      const r = svg.getBoundingClientRect();
+      if (!r.width) return;
+      const dx = x - (r.left + r.width / 2);
+      const dy = y - (r.top + r.height * 0.48);
+      const d = Math.hypot(dx, dy) || 1;
+      const k = Math.min(1, d / 160);          // closer cursor = smaller offset
+      g.style.transform = `translate(${((dx / d) * 3 * k).toFixed(2)}px, ${((dy / d) * 2 * k).toFixed(2)}px)`;
+    });
+  };
+  window.addEventListener('pointermove', (e) => {
+    x = e.clientX; y = e.clientY;
+    if (!queued) { queued = true; requestAnimationFrame(update); }
+  }, { passive: true });
+}
+
+export function Robot({ busy }) {
+  const track = useRef(null);
+  useEffect(() => {
+    const g = track.current;
+    if (!g) return;
+    robots.add(g); hookPointer();
+    return () => robots.delete(g);
+  }, []);
+  return html`
   <svg className=${'robot' + (busy ? ' is-busy' : '')} viewBox="0 0 48 48" aria-hidden="true">
     <line className="rb-stalk" x1="24" y1="5" x2="24" y2="11"/>
     <circle className="rb-light" cx="24" cy="5" r="3"/>
@@ -13,12 +49,15 @@ export const Robot = ({ busy }) => html`
     <rect className="rb-ear" x="40" y="20" width="5" height="11" rx="2"/>
     <rect className="rb-head" x="7" y="11" width="34" height="29" rx="9"/>
     <rect className="rb-visor" x="11" y="16" width="26" height="14" rx="6"/>
-    <g className="rb-eyes">
-      <circle className="rb-eye" cx="18" cy="23" r="3"/>
-      <circle className="rb-eye" cx="30" cy="23" r="3"/>
+    <g className="rb-track" ref=${track}>
+      <g className="rb-eyes">
+        <circle className="rb-eye" cx="18" cy="23" r="3"/>
+        <circle className="rb-eye" cx="30" cy="23" r="3"/>
+      </g>
     </g>
     <rect className="rb-mouth" x="18" y="33" width="12" height="3" rx="1.5"/>
   </svg>`;
+}
 
 const GREETING = {
   from: 'bot',

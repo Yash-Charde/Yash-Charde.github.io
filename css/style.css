@@ -383,6 +383,7 @@ button{font:inherit;color:inherit;}
 .authors{color:var(--text-dim);margin-bottom:12px;max-width:70ch;}
 .abstract{color:var(--text-dim);margin-bottom:18px;max-width:70ch;}
 .paper-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:16px;}
+.paper-note{font:400 .82rem var(--font-mono);color:var(--text-faint);margin-bottom:10px;}
 .paper-date{font:400 .78rem var(--font-mono);color:var(--text-faint);}
 .paper h3 a{text-decoration:none;}
 .paper h3 a:hover{color:var(--amber-ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;}
@@ -661,12 +662,11 @@ button{font:inherit;color:inherit;}
 .rb-light{fill:var(--amber);animation:rb-pulse 1.8s ease-in-out infinite;}
 .rb-visor{fill:#0b1016;}
 .rb-eye{fill:var(--amber);}
+.rb-track{transition:transform .12s ease-out;}
 .rb-eyes{transform-box:fill-box;transform-origin:center;animation:rb-blink 4.5s infinite;}
 .rb-mouth{fill:#0b1016;transform-box:fill-box;transform-origin:center;}
 .robot.is-busy .rb-mouth{animation:rb-talk .35s ease-in-out infinite alternate;}
-.chat-fab:hover .robot .rb-eyes{animation:rb-look 1.2s ease-in-out infinite alternate;}
 @keyframes rb-blink{0%,92%,100%{transform:scaleY(1);}95%{transform:scaleY(.1);}}
-@keyframes rb-look{from{transform:translateX(-2px);}to{transform:translateX(2px);}}
 @keyframes rb-talk{to{transform:scaleX(.5) scaleY(1.8);}}
 @keyframes rb-pulse{50%{opacity:.35;}}
 .chat-fab{position:relative;}

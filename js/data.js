@@ -9,7 +9,7 @@ export const SITE = {
   github: 'https://github.com/Yash-Charde',
   repos: 'https://github.com/Yash-Charde?tab=repositories',
   location: 'Tempe, AZ',
-  // Resume is shared on request (no public PDF link for now).
+  resume: 'resume.pdf',
   resumeRequest: 'mailto:yashcharde.asu@gmail.com?subject=Resume%20request',
   avatar: 'assets/avatar.jpg',
   // Contact form delivery. Paste your free Web3Forms access key here
@@ -94,7 +94,7 @@ export const STATS = [
 export const ABOUT = [
   'I spent nearly four years at <b>ADP</b> on RUN, its payroll and HR platform for small businesses. I started on the messaging backbone that keeps security tools in sync with every business event, then moved to client-facing work like invoice consolidation and year-end compliance tracking.',
   'That work taught me to care about the unglamorous parts of production: retries, at-least-once delivery, and knowing exactly what happens when a consumer goes down.',
-  "I'm now doing an <b>M.S. in Computer Science at Arizona State University</b>, with coursework in cloud computing, data systems, and machine learning, and I co-authored a paper on invariant reasoning directions in language models, presented at the ICML 2026 Mechanistic Interpretability Workshop.",
+  "I'm now doing an <b>M.S. in Computer Science at Arizona State University</b>, with coursework in cloud computing, data systems, and machine learning, and I co-authored a paper on making latent reasoning in LLMs robust to paraphrasing (arXiv, with v1 presented at the ICML 2026 Mechanistic Interpretability Workshop).",
 ];
 
 export const EDUCATION = {
@@ -259,10 +259,10 @@ export const PROJECTS = [
     title: 'Scalable Cloud-Native Face Recognition Pipeline on AWS',
     dates: 'Jan 2026 – Mar 2026',
     blurb: 'Elastic web tier, SQS-decoupled PyTorch inference and a custom autoscaler that scales 0 to 15 instances.',
-    metrics: [{ v: '0 → 15', l: 'EC2 autoscaling' }, { v: '~3x', l: 'warm-cache speedup' }],
+    metrics: [{ v: '0 → 15', l: 'EC2 autoscaling' }, { v: '2.6x', l: 'warm-cache speedup' }],
     points: [
       'Designed a multi-tier elastic pipeline, with a stateless EC2 web tier, SQS-decoupled PyTorch inference workers, and S3 + DynamoDB for storage, sustaining sub-second average latency across <b>100 concurrent requests</b> and scaling queues cleanly from 0 to peak and back.',
-      'Wrote a custom autoscaling controller in Python that scales the application tier from <b>0 to 15 EC2 instances</b> based on SQS queue depth, with DynamoDB result caching for a <b>~3x</b> warm-cache speedup.',
+      'Wrote a custom autoscaling controller in Python that scales the application tier from <b>0 to 15 EC2 instances</b> based on SQS queue depth, with DynamoDB result caching for a <b>2.6x</b> warm-cache speedup.',
     ],
     caption: 'Simplified architecture. The queue decouples the web tier from inference, so workers scale with queue depth, not request rate.',
     tags: ['AWS EC2', 'SQS', 'DynamoDB', 'PyTorch', 'Autoscaling', 'Python'],
@@ -270,15 +270,16 @@ export const PROJECTS = [
 ];
 
 export const PAPER = {
-  title: 'Invariant Reasoning Directions in Latent Trajectories of Language Models',
-  authors: ['Arun Vignesh Malarkkan', 'Manan Roy Choudhury', 'Utkarsh Byahut', '*Yash Ravindra Charde', 'Vivek Gupta', 'Yanjie Fu'],
-  venue: 'Mechanistic Interpretability Workshop, ICML 2026 (poster)',
-  published: 'June 2026',
-  link: 'https://arxiv.org/html/2606.29164v1',
+  title: 'Latent Reasoning Does Not Lack Signal, It Lacks Invariance: Subspace-Constrained Refinement for Robust Reasoning',
+  authors: ['Arun Vignesh Malarkkan', 'Manan Roy Choudhury', 'Utkarsh Byahut', '*Yash Ravindra Charde', 'Vivek Gupta', 'Xiquan Cui', 'Xiangliang Zhang', 'Yanjie Fu'],
+  venue: 'arXiv:2606.29164',
+  venueNote: 'v1 presented at the ICML 2026 Mechanistic Interpretability Workshop (poster)',
+  published: 'Jun 2026 · v2 Nov 2026',
+  link: 'https://arxiv.org/abs/2606.29164v2',
   linkLabel: 'Read the paper on arXiv',
-  summary: 'Latent reasoning models do multi-step inference directly in hidden-state space. We show that their reasoning trajectories contain a few stable, low-dimensional directions that carry transferable reasoning behavior, mixed with unstable instance-specific variation.',
-  method: 'We introduce TILR (Trajectory-Invariant Latent Refinement), a training-free intervention that learns this invariant subspace and steers latent updates within it. Across six reasoning benchmarks, TILR improves answer consistency under paraphrase by about 10% and cuts latent trajectory variance by up to 50%, while preserving accuracy.',
-  tags: ['Mechanistic interpretability', 'Latent reasoning', 'LLMs', 'Causal interventions', 'Feature geometry'],
+  summary: 'Latent reasoning models think in hidden-state space instead of in words, and their answers can flip when the same question is reworded. The paper argues the reasoning signal is already there; what is missing is invariance, so small changes to the input push the latent trajectory in unstable directions.',
+  method: 'It introduces TILR (Trajectory-Invariant Latent Refinement), a training-free method that restricts latent corrections to a stable subspace and scales each correction by how well it aligns with that subspace. Across six reasoning benchmarks, TILR improves answer agreement under paraphrase by 11.4% on the Coconut backbone and reduces latent trajectory variance by about 30% compared with existing refinement methods.',
+  tags: ['Latent reasoning', 'LLMs', 'Robustness', 'Mechanistic interpretability', 'Training-free'],
 };
 
 export const SKILLS = [

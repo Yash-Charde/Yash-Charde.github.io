@@ -82,11 +82,11 @@ export function Hero() {
         <div className="hero-copy">
           <${Typewriter} className="hero-role" prefix="// " phrases=${ROLES}/>
           <h1 id="home-title">${SITE.name}</h1>
-          <p className="lede">Software engineer with <b>~4 years</b> building production backend systems and full-stack features, now pursuing an <b>M.S. in Computer Science at Arizona State University</b> (4.00 GPA). At ADP I architected an event-driven platform that fans business events out to security tools over REST, IBM MQ, and Kafka, and saved <b>$180K a year</b> by moving 48,000+ clients to Local Delivery. Now I build AI/ML and LLM systems, from multimodal chart retrieval and GraphRAG agents to elastic inference on AWS, and co-authored an ICML 2026 workshop paper on latent reasoning in LLMs.</p>
+          <p className="lede">Software engineer with <b>~4 years</b> building production backend systems and full-stack features, now pursuing an <b>M.S. in Computer Science at Arizona State University</b> (4.00 GPA). At ADP I architected an event-driven platform that fans business events out to security tools over REST, IBM MQ, and Kafka, and saved <b>$180K a year</b> by moving 48,000+ clients to Local Delivery. Now I build AI/ML and LLM systems, from multimodal chart retrieval and GraphRAG agents to elastic inference on AWS, and co-authored a paper on robust latent reasoning in LLMs (v1 at an ICML 2026 workshop).</p>
           <div className="cta-row">
             <a className="btn btn-primary" href="#projects" onClick=${(e) => { e.preventDefault(); goTo('projects'); }}>See the work</a>
             <a className="btn btn-ghost" href="#contact" onClick=${(e) => { e.preventDefault(); goTo('contact'); }}>Get in touch</a>
-            <a className="btn btn-ghost" href=${SITE.resumeRequest}>Request resume</a>
+            <a className="btn btn-ghost" href=${SITE.resume} target="_blank" rel="noopener">View resume</a>
           </div>
           ${/* Hero event-bus diagram intentionally removed from the React build; see git history (index.html, commit b59251d) if you want it back. */ null}
         </div>
@@ -276,7 +276,7 @@ export function LabSection() {
 /* ---------- Research ---------- */
 export function Research() {
   return html`
-    <${Section} id="research" title="Research" dek="Published at the ICML 2026 Mechanistic Interpretability Workshop.">
+    <${Section} id="research" title="Research" dek="Making latent reasoning in LLMs robust to paraphrasing.">
       <article className="card paper">
         <div className="paper-meta">
           <span className="status">${PAPER.venue}</span>
@@ -284,6 +284,7 @@ export function Research() {
           <a className="paper-link" href=${PAPER.link} target="_blank" rel="noopener">${PAPER.linkLabel}<${IconArrow}/></a>
         </div>
         <h3><a href=${PAPER.link} target="_blank" rel="noopener">${PAPER.title}</a></h3>
+        <p className="paper-note">${PAPER.venueNote}</p>
         <p className="authors">${PAPER.authors.map((a, i) => html`<span key=${a}>${a.startsWith('*') ? html`<b>${a.slice(1)}</b>` : a}${i < PAPER.authors.length - 1 ? ', ' : ''}</span>`)}</p>
         <p className="abstract">${PAPER.summary}</p>
         <p className="abstract">${PAPER.method}</p>
@@ -389,7 +390,7 @@ function ContactForm() {
 
 export function Contact({ onCopy }) {
   return html`
-    <${Section} id="contact" title="Contact" dek="Send a message below, or email me directly. My resume is available on request.">
+    <${Section} id="contact" title="Contact" dek="Send a message below or email me directly.">
       <div className="g-contact-wrap">
         <${ContactForm}/>
         <div className="contact-side">
@@ -398,6 +399,9 @@ export function Contact({ onCopy }) {
             <a className="email-big" href=${'mailto:' + SITE.email}>${SITE.email}</a>
             <button className="btn btn-ghost" type="button" onClick=${onCopy}>Copy email</button>
           </article>
+          <a className="card contact-link" href=${SITE.resume} target="_blank" rel="noopener">
+            <span className="lbl">Resume</span><span className="val">View or download (PDF)</span><${IconArrow}/>
+          </a>
           <a className="card contact-link" href=${SITE.linkedin} target="_blank" rel="noopener">
             <span className="lbl">LinkedIn</span><span className="val">linkedin.com/in/chardeyash</span><${IconArrow}/>
           </a>
