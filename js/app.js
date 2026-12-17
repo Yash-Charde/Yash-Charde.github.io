@@ -1,5 +1,6 @@
 import { html, ReactDOM, useState, useEffect, useRef, useCallback } from './react.js';
 import { SITE, SECTIONS } from './data.js';
+import { initAnalytics, track } from './analytics.js';
 import { Header, Palette, useTheme, useScrollSpy, goTo, IconArrow } from './components/chrome.js';
 import { Chat } from './components/chat.js';
 import { Hero, About, Experience, Projects, LabSection, Research, Skills, Contact } from './components/sections.js';
@@ -19,7 +20,7 @@ function App() {
   }, []);
 
   const copyEmail = useCallback(() => {
-    const done = () => say('Email copied');
+    const done = () => { say('Email copied'); track('email_copy'); };
     const fallback = () => {
       const t = document.createElement('textarea');
       t.value = SITE.email; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
@@ -81,17 +82,6 @@ if (SITE.goatcounter && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
   document.head.appendChild(s);
 }
 
-/* Google Analytics 4: turned on by setting SITE.googleAnalytics in js/data.js.
-   Skipped on localhost so your own testing isn't counted. */
-if (SITE.googleAnalytics && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-  const g = document.createElement('script');
-  g.async = true;
-  g.src = `https://www.googletagmanager.com/gtag/js?id=${SITE.googleAnalytics}`;
-  document.head.appendChild(g);
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function () { window.dataLayer.push(arguments); };
-  window.gtag('js', new Date());
-  window.gtag('config', SITE.googleAnalytics);
-}
+initAnalytics();
 
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);

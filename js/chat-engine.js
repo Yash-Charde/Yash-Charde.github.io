@@ -307,15 +307,15 @@ const TOPICS = [
 function answer(input) {
   const q = norm(input).trim();
   const tokens = q.split(/\s+/).filter((t) => t && !STOP.has(t));
-  if (!tokens.length) return { text: 'Ask me about experience, projects, skills, research, education, or how to get in touch.' };
+  if (!tokens.length) return { topic: 'empty', text: 'Ask me about experience, projects, skills, research, education, or how to get in touch.' };
 
   // Skills: offer a menu, or answer one view (frontend, backend, cloud, AI/ML, all).
   const skillish = /\bskills?\b|\bstack\b|\btech\b|technolog|\btools?\b|\bproficien|\bexpertise\b/.test(q);
   const view = SKILL_VIEWS.find((v) => v.re.test(q));
-  if (skillish && /\ball\b|full list|every|complete/.test(q)) return skillView('all');
-  if (skillish && view) return skillView(view.id);
-  if (view && view.id !== 'cloud' && /\b(use|uses|using|know|knows|work with|good at|familiar)\b/.test(q)) return skillView(view.id);
-  if (skillish && tokens.length <= 4 && !/\bknow\b|\buse\b|familiar|experience with/.test(q)) return skillMenu();
+  if (skillish && /\ball\b|full list|every|complete/.test(q)) return { ...skillView('all'), topic: 'skills_all' };
+  if (skillish && view) return { ...skillView(view.id), topic: 'skills_' + view.id };
+  if (view && view.id !== 'cloud' && /\b(use|uses|using|know|knows|work with|good at|familiar)\b/.test(q)) return { ...skillView(view.id), topic: 'skills_' + view.id };
+  if (skillish && tokens.length <= 4 && !/\bknow\b|\buse\b|familiar|experience with/.test(q)) return { ...skillMenu(), topic: 'skills' };
 
   // A tool or language the visitor names: answer from the skills list.
   const esc = (x) => x.replace(/[.+()/#]/g, '\\$&');
@@ -341,7 +341,7 @@ function answer(input) {
     return {
       text: `Yes, ${hit.split(' (')[0]} is part of Yash's toolkit (${g.g.toLowerCase()})` + (strong ? ', and one he uses most.' : '.') +
         (/react|node|express|aws|python|javascript|typescript/i.test(hit) ? ' You can see it in his ADP and cloud project work.' : ''),
-      go: [go('skills', 'See all skills')],
+      go: [go('skills', 'See all skills')], topic: 'skill_lookup',
     };
   }
   const ask = q.match(/(?:know|use|using|familiar with|experience (?:with|in)|worked with|work with|proficient in) (?!for\b|in\b|with\b|the\b|a\b|about\b|more\b|his\b|him\b|what\b|how\b)([a-z0-9.+#/-]{2,})/);
@@ -351,14 +351,15 @@ function answer(input) {
     for (const e of EXPERIENCE.concat(PROJECTS)) {
       const found = e.points.map(strip).find((p) => p.toLowerCase().includes(term)) ||
         ((e.tags || []).some((t) => t.toLowerCase().includes(term)) ? strip(e.points[0]) : null);
-      if (found) return { text: `Yes, ${shown} comes up in his ${e.role ? 'work at ADP' : 'projects'}: ${found}`, go: [go(e.role ? 'experience' : 'projects', e.role ? 'See experience' : 'See projects')] };
+      if (found) return { topic: 'skill_lookup', text: `Yes, ${shown} comes up in his ${e.role ? 'work at ADP' : 'projects'}: ${found}`, go: [go(e.role ? 'experience' : 'projects', e.role ? 'See experience' : 'See projects')] };
     }
     return {
+      topic: 'skill_not_listed',
       text: `I don't see ${shown} listed in Yash's skills. The Skills section has the full list, or you can email him at ${SITE.email}.`,
       go: [go('skills', 'See all skills')],
     };
   }
-  if (best && bestScore >= 1) return best.answer(q);
+  if (best && bestScore >= 1) return { topic: best.id, ...best.answer(q) };
   return null;
 }
 
@@ -405,8 +406,8 @@ export function reply(input, ctx = {}) {
 
   // "Tell me more" about the last answer.
   if (/^(i want to |i d like to |can you |could you |please )?((tell me|know|hear|learn|share|give me|show me) )?more( (please|details|detail|info|information|about (that|this|it)))?( please)?$|^(go on|continue|elaborate|more details|details)$/.test(q)) {
-    if (ctx.more) return { text: ctx.more, go: ctx.moreGo };
-    return { text: 'Tell you more about what?', options: TOPIC_OPTIONS };
+    if (ctx.more) return { text: ctx.more, go: ctx.moreGo, topic: 'tell_me_more' };
+    return { text: 'Tell you more about what?', options: TOPIC_OPTIONS, topic: 'tell_me_more' };
   }
 
   // "Take me to projects" → confirm first.
@@ -417,6 +418,7 @@ export function reply(input, ctx = {}) {
       const summary = answer(sec.id === 'home' ? 'who is yash' : sec.id === 'lab' ? 'lab retries kafka' : sec.label) ||
         { text: `The ${sec.label} section is on this page.` };
       return {
+        topic: 'go_to_' + sec.id,
         text: `Do you want me to take you to the ${sec.label} section on the website?`,
         options: [
           { label: 'Yes', action: 'goto', id: sec.id },
@@ -430,7 +432,7 @@ export function reply(input, ctx = {}) {
   const fix = correct(input);
   if (fix) {
     const r2 = answer(fix.text);
-    if (r2) return { ...r2, text: `I'm assuming you want to know about “${fix.fixes.join('”, “')}”. ` + r2.text };
+    if (r2) return { ...r2, typo: true, text: `I'm assuming you want to know about “${fix.fixes.join('”, “')}”. ` + r2.text };
   }
 
   const r = answer(input);
@@ -450,6 +452,6 @@ function unknown(input) {
   return {
     text: "Sorry, I can't understand that. Here are some things I can answer:",
     options: SURE_QUESTIONS.concat([{ label: 'Send Yash a message', action: 'contact', question: input }]),
-    fallback: true,
+    fallback: true, topic: 'not_understood',
   };
 }

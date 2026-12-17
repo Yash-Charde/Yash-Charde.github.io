@@ -2,6 +2,7 @@ import { html, useState, useEffect, useRef } from '../react.js';
 import { reply, SUGGESTIONS } from '../chat-engine.js';
 import { goTo } from './chrome.js';
 import { SITE } from '../data.js';
+import { track, clean } from '../analytics.js';
 
 /* Robot face for the chat button and header. Eyes blink; the antenna
    light pulses; while the bot is "typing" the mouth animates. */
@@ -109,6 +110,7 @@ export function Chat({ open, setOpen }) {
   useEffect(() => {
     if (open) setTimeout(() => input.current && input.current.focus(), 50);
     else if (!first.current && btn.current) btn.current.focus();
+    if (!first.current) track(open ? 'chat_open' : 'chat_close');
     first.current = false;
   }, [open]);
 
@@ -235,6 +237,12 @@ export function Chat({ open, setOpen }) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setTimeout(() => {
       const r = preset || reply(t, ctx.current);
+      track('chat_message', {
+        chat_question: clean(t),
+        chat_topic: r.topic || (preset ? 'section_summary' : 'other'),
+        input_type: q ? 'button' : 'typed',
+        understood: r.fallback ? 'no' : 'yes',
+      });
       if (r.more) ctx.current = { more: r.more, moreGo: r.go };
       else if (!r.fallback) ctx.current = {};
       setMsgs((m) => [...m, { from: 'bot', ...r }]);
@@ -243,6 +251,7 @@ export function Chat({ open, setOpen }) {
   };
 
   const newChat = () => {
+    track('chat_clear', { messages: msgs.length - 1 });
     ctx.current = {};
     setMsgs([GREETING]);
     setText('');

@@ -1,5 +1,6 @@
 import { html, useState, useEffect, useRef, useCallback } from '../react.js';
 import { SITE, TICKER, SECTIONS } from '../data.js';
+import { track, clean } from '../analytics.js';
 
 /* ---------- Icons ---------- */
 const I = (d) => html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">${d}</svg>`;
@@ -20,6 +21,7 @@ export function useTheme() {
       const m = document.querySelector('meta[name="theme-color"]');
       if (m) m.setAttribute('content', n === 'dark' ? '#0a0d12' : '#f5f7fa');
       try { localStorage.setItem('theme', n); } catch (e) {}
+      track('theme_change', { theme: n });
       return n;
     });
   }, []);
@@ -162,7 +164,7 @@ export function Palette({ open, onClose, commands }) {
     if (!open && d.open) d.close();
   }, [open]);
 
-  const run = (c) => { onClose(); setTimeout(c.run, 30); };
+  const run = (c) => { track('search_select', { click_label: c.label, search_term: clean(q) }); onClose(); setTimeout(c.run, 30); };
   const onKey = (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setSel((s) => Math.min(s + 1, Math.max(list.length - 1, 0))); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setSel((s) => Math.max(s - 1, 0)); }

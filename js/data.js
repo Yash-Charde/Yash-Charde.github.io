@@ -18,7 +18,7 @@ export const SITE = {
   // yashcharde.goatcounter.com. Leave empty to turn analytics off.
   goatcounter: '',
   // Google Analytics 4 Measurement ID, e.g. 'G-ABC123XYZ'. Leave empty to turn it off.
-  googleAnalytics: '',
+  googleAnalytics: 'G-94595S3JP8',
   // Put your photo at assets/photo.jpg (square or portrait works best).
   photo: 'assets/photo.jpg',
 };

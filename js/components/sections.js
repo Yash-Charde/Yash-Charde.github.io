@@ -3,6 +3,7 @@ import { SITE, QUICK_MESSAGES, ROLES, STATS, ABOUT, EDUCATION, ORGS, TEACHING, E
 import { FlDiagram, FaceDiagram } from './diagrams.js';
 import { Lab } from './lab.js';
 import { IconArrow, goTo } from './chrome.js';
+import { track } from '../analytics.js';
 
 const Rich = ({ t, as = 'span', ...rest }) => html`<${as} ...${rest} dangerouslySetInnerHTML=${{ __html: t }}/>`;
 const Tags = ({ items, label = 'Technologies' }) => html`
@@ -76,6 +77,10 @@ function useFlipCard() {
   return on;
 }
 
+/* Counted once per visit: someone turned the photo over to see the QR code. */
+let qrTracked = false;
+const qrSeen = (how) => { if (!qrTracked) { qrTracked = true; track('qr_view', { open_from: how }); } };
+
 function Photo() {
   const [failed, setFailed] = useState(false);
   const [flipped, setFlipped] = useState(false);
@@ -89,7 +94,8 @@ function Photo() {
     <figure className="photo-card">
       <button type="button" className=${'photo-flip' + (flipped ? ' is-flipped' : '')} aria-pressed=${flipped}
         aria-label=${flipped ? 'QR code that opens this website on a phone. Press to show the portrait again.' : 'Portrait of Yash Ravindra Charde. Press to flip and show a QR code that opens this website on a phone.'}
-        onClick=${() => setFlipped(!flipped)} onMouseLeave=${() => setFlipped(false)}>
+        onClick=${() => { if (!flipped) qrSeen('click'); setFlipped(!flipped); }}
+        onMouseEnter=${() => qrSeen('hover')} onMouseLeave=${() => setFlipped(false)}>
         <span className="photo-inner">
           <span className="photo-frame photo-front">${portrait}</span>
           <span className="photo-frame photo-back">
@@ -275,7 +281,7 @@ function Project({ p, Diagram }) {
         ${p.metrics.map((m) => html`<div key=${m.l}><dt>${m.l}</dt><dd>${m.v}</dd></div>`)}
       </dl>
       <${Tags} items=${p.tags}/>
-      <button type="button" className="expand" aria-haspopup="dialog" onClick=${() => setOpen(true)}>
+      <button type="button" className="expand" aria-haspopup="dialog" onClick=${() => { setOpen(true); track('project_details_open', { project_name: p.title }); }}>
         ${Diagram ? 'View details and architecture' : 'View details'}<${IconArrow}/>
       </button>
       <${ProjectDialog} p=${p} Diagram=${Diagram} open=${open} onClose=${() => setOpen(false)}/>
@@ -369,6 +375,7 @@ function ContactForm() {
     setVia(mode);
     if (mode === 'app' || !SITE.web3formsKey) {
       const body = f.message + (f.name || f.email ? `\n\n— ${f.name}${f.email ? ' (' + f.email + ')' : ''}` : '');
+      track('contact_submit', { send_method: 'email_app', result: 'opened', click_label: pick || 'none' });
       window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(f.subject)}&body=${encodeURIComponent(body)}`;
       setStatus('sent');
       return;
@@ -388,10 +395,12 @@ function ContactForm() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success !== false) {
+        track('contact_submit', { send_method: 'direct', result: 'sent', click_label: pick || 'none' });
         setStatus('sent'); setPick(null);
         setF({ name: '', email: '', subject: '', message: '' });
       } else throw new Error(data.message || 'The message could not be sent.');
     } catch (ex) {
+      track('contact_submit', { send_method: 'direct', result: 'error' });
       setStatus('error'); setErr(ex.message || 'The message could not be sent.');
     }
   };
