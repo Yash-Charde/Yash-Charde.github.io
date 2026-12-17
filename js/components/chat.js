@@ -167,43 +167,48 @@ export function Chat({ open, setOpen }) {
 
   // Desktop scroll flight: scrolling down, the robot rides up with the page;
   // scrolling up, it jets up. It parks below the header, and when scrolling
-  // stops it parachutes back to its corner. Off on phones and for Reduce Motion.
+  // stops it parachutes back to its corner. The robot glides smoothly toward
+  // where it should be instead of jumping. Off on phones and for Reduce Motion.
   useEffect(() => {
     const fab = btn.current;
     if (!fab || open) return;
     const ok = window.matchMedia('(min-width: 761px) and (hover: hover)');
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const PARK = 192;                       // px from the top: clear of header + parachute
-    const SPEED = 150;                      // parachute speed, px per second
-    let y = 0, last = window.scrollY, idle = null, raf = 0, mode = 'rest';
-    const minY = () => -Math.max(0, fab.getBoundingClientRect().bottom - y - fab.offsetHeight - PARK);
+    const PARK = 192;     // px from the top: clear of header + parachute
+    const SPEED = 150;    // parachute speed, px per second
+    const EASE = 0.04;    // glide: share of the remaining distance covered per frame (smaller = smoother)
+    let target = 0, y = 0, last = window.scrollY, idle = null, raf = 0, falling = false, prev = 0, mode = 'rest';
+    const restTop = () => fab.getBoundingClientRect().top - y;
+    const minY = () => -Math.max(0, restTop() - PARK);
     const setMode = (m) => {
       if (m === mode) return;
       fab.classList.remove('is-carried', 'is-jet', 'is-para', 'is-land');
       if (m !== 'rest') fab.classList.add('is-' + m);
       mode = m;
     };
-    const place = () => { fab.style.transform = y ? `translateY(${y.toFixed(1)}px)` : ''; };
-    const fall = () => {
-      if (y >= -1) { y = 0; place(); setMode('rest'); return; }
-      setMode('para');
-      let prev = performance.now();
-      const step = (now) => {
-        y = Math.min(0, y + SPEED * (now - prev) / 1000); prev = now; place();
-        if (y < 0) raf = requestAnimationFrame(step);
-        else { setMode('land'); setTimeout(() => { if (mode === 'land') setMode('rest'); }, 500); }
-      };
-      raf = requestAnimationFrame(step);
+    const frame = (now) => {
+      const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+      if (falling) target = Math.min(0, target + SPEED * dt);
+      y += (target - y) * (1 - Math.pow(1 - EASE, dt * 60));
+      if (Math.abs(target - y) < 0.3) y = target;
+      fab.style.transform = y ? `translateY(${y.toFixed(1)}px)` : '';
+      if (falling && target === 0 && y === 0) {
+        falling = false; setMode('land');
+        setTimeout(() => { if (mode === 'land') setMode('rest'); }, 500);
+      }
+      if (y !== target || falling) raf = requestAnimationFrame(frame); else raf = 0;
     };
+    const run = () => { if (!raf) { prev = performance.now(); raf = requestAnimationFrame(frame); } };
     const onScroll = () => {
       const dy = window.scrollY - last; last = window.scrollY;
       if (!dy || !ok.matches || calm.matches) return;
-      cancelAnimationFrame(raf);
       setBubble(false);
-      y = Math.max(minY(), dy > 0 ? y - dy : y + dy * 0.9);
+      falling = false;
+      target = Math.max(minY(), dy > 0 ? target - dy : target + dy * 0.9);
       setMode(dy > 0 ? 'carried' : 'jet');
-      place();
-      clearTimeout(idle); idle = setTimeout(fall, 180);
+      run();
+      clearTimeout(idle);
+      idle = setTimeout(() => { if (target < -1) { falling = true; setMode('para'); run(); } else setMode('rest'); }, 180);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {

@@ -659,10 +659,10 @@ button{font:inherit;color:inherit;}
 .robot{display:block;overflow:visible;
   --sh1:#ffffff;--sh2:#e9edf2;--sh3:#b9c2cd;--bo1:#ffffff;--bo2:#e3e8ee;--bo3:#aeb8c4;
   --ea1:#f7f9fb;--ea2:#9aa6b4;--vi1:#2a3442;--vi2:#0c1118;--ant:#9aa6b4;--hand:#c7d0da;--gloss:.7;}
-/* Light theme: slate robot, so it stands out on the pale background. */
-:root[data-theme="light"] .robot{
-  --sh1:#9aa5b2;--sh2:#6c7888;--sh3:#47525f;--bo1:#949fad;--bo2:#667282;--bo3:#424d5a;
-  --ea1:#aab4c0;--ea2:#56616f;--vi1:#0d1218;--vi2:#020407;--ant:#6a7584;--hand:#7d8897;--gloss:.45;}
+/* Light theme: same white robot, with a soft outline and shadow so it stands out. */
+:root[data-theme="light"] .chat-fab:not(.is-open),
+:root[data-theme="light"] .chat-head .robot{filter:drop-shadow(0 0 1.5px rgba(14,22,33,.55)) drop-shadow(0 10px 14px rgba(14,22,33,.35));}
+:root[data-theme="dark"] .chat-fab:not(.is-open){filter:drop-shadow(0 10px 16px rgba(0,0,0,.6));}
 .rb-sh1{stop-color:var(--sh1);}.rb-sh2{stop-color:var(--sh2);}.rb-sh3{stop-color:var(--sh3);}
 .rb-bo1{stop-color:var(--bo1);}.rb-bo2{stop-color:var(--bo2);}.rb-bo3{stop-color:var(--bo3);}
 .rb-ea1{stop-color:var(--ea1);}.rb-ea2{stop-color:var(--ea2);}
