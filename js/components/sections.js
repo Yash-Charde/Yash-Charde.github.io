@@ -318,6 +318,12 @@ function ContactForm() {
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
   const [err, setErr] = useState('');
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  // The chat's "Send Yash a message" button fills the form in.
+  useEffect(() => {
+    const onPrefill = (e) => { setPick(null); setStatus('idle'); setF((cur) => ({ ...cur, subject: e.detail.subject, message: e.detail.message })); };
+    window.addEventListener('prefill-contact', onPrefill);
+    return () => window.removeEventListener('prefill-contact', onPrefill);
+  }, []);
 
   const choose = (q) => {
     setPick(q.label);

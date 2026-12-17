@@ -123,10 +123,10 @@ export function Header({ active, theme, onTheme, onPalette }) {
               ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`
               : html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`}
           </button>
-          <button type="button" className="tool-btn" onClick=${onPalette} aria-haspopup="dialog" aria-label="Open command palette">
+          <button type="button" className="tool-btn bar-search" onClick=${onPalette} aria-haspopup="dialog" aria-label="Open command palette">
             <${IconSearch}/><span className="tool-label">Search</span><kbd>${kbd}</kbd>
           </button>
-          <button type="button" className="icon-btn" onClick=${onTheme}
+          <button type="button" className="icon-btn bar-theme" onClick=${onTheme}
             aria-label=${theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
             ${theme === 'dark' ? html`<${IconSun}/>` : html`<${IconMoon}/>`}
           </button>
@@ -141,6 +141,10 @@ export function Header({ active, theme, onTheme, onPalette }) {
                    onClick=${(e) => { e.preventDefault(); setMenu(false); goTo(s.id); }}>${s.label}</a>
               </li>`)}
           </ul>
+          <div className="menu-tools">
+            <button type="button" onClick=${() => { setMenu(false); onPalette(); }}><${IconSearch}/>Search</button>
+            <button type="button" onClick=${onTheme}>${theme === 'dark' ? html`<${IconSun}/>` : html`<${IconMoon}/>`}${theme === 'dark' ? 'Light theme' : 'Dark theme'}</button>
+          </div>
         </nav>` : null}
     </header>`;
 }

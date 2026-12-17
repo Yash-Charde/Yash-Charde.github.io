@@ -94,7 +94,11 @@ export function Chat({ open, setOpen }) {
 
   useEffect(() => { if (logEnd.current) logEnd.current.scrollIntoView({ block: 'end' }); }, [msgs, typing]);
 
-  const send = (q) => {
+  // What the bot remembers for "tell me more".
+  const ctx = useRef({});
+
+  // preset: a reply prepared in advance (e.g. the "No" answer to a jump question).
+  const send = (q, preset) => {
     const t = (q || text).trim();
     if (!t || typing) return;
     setText('');
@@ -102,9 +106,32 @@ export function Chat({ open, setOpen }) {
     setTyping(true);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setTimeout(() => {
-      setMsgs((m) => [...m, { from: 'bot', ...reply(t) }]);
+      const r = preset || reply(t, ctx.current);
+      if (r.more) ctx.current = { more: r.more, moreGo: r.go };
+      else if (!r.fallback) ctx.current = {};
+      setMsgs((m) => [...m, { from: 'bot', ...r }]);
       setTyping(false);
     }, reduce ? 0 : 450);
+  };
+
+  const newChat = () => {
+    ctx.current = {};
+    setMsgs([GREETING]);
+    setText('');
+    setTimeout(() => input.current && input.current.focus(), 30);
+  };
+
+  const onOption = (o) => {
+    if (o.action === 'goto') {
+      setMsgs((m) => [...m, { from: 'me', text: o.label }, { from: 'bot', text: 'Taking you there now.' }]);
+      setOpen(false); setTimeout(() => goTo(o.id), 60);
+    } else if (o.action === 'contact') {
+      setOpen(false);
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('prefill-contact', { detail: { subject: 'Question from your portfolio', message: `Hi Yash,\n\n${o.question}\n\nThanks,\n` } }));
+        goTo('contact');
+      }, 60);
+    } else send(o.send, o.preset);
   };
 
   const onAction = (a, e) => {
@@ -120,9 +147,14 @@ export function Chat({ open, setOpen }) {
           onKeyDown=${(e) => { if (e.key === 'Escape') setOpen(false); }}>
           <header className="chat-head">
             <div className="chat-id"><span className="bot-badge"><${Robot} busy=${typing}/></span><div><h2>Ask about Yash</h2><p>Answers come from this site</p></div></div>
+            <div className="chat-head-tools">
+            <button type="button" className="new-chat" onClick=${newChat} disabled=${msgs.length < 2}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New chat
+            </button>
             <button type="button" className="icon-btn" onClick=${() => setOpen(false)} aria-label="Close chat">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
             </button>
+            </div>
           </header>
           <div className="chat-log" role="log" aria-live="polite" aria-label="Conversation">
             ${msgs.map((m, i) => html`
@@ -134,7 +166,7 @@ export function Chat({ open, setOpen }) {
                     : html`<a key=${a.label} className="chip-link" href=${'#' + a.id} onClick=${(e) => onAction(a, e)}>${a.label}</a>`)}
                 </div>` : null}
                 ${m.options && i === msgs.length - 1 && !typing ? html`<div className="msg-options" role="group" aria-label="Choose one">
-                  ${m.options.map((o) => html`<button key=${o.label} type="button" onClick=${() => send(o.send)}>${o.label}</button>`)}
+                  ${m.options.map((o) => html`<button key=${o.label} type="button" className=${o.action === 'contact' ? 'is-contact' : ''} onClick=${() => onOption(o)}>${o.label}</button>`)}
                 </div>` : null}
               </div>`)}
             ${typing ? html`<div className="msg bot typing" aria-label="Assistant is typing"><span></span><span></span><span></span></div>` : null}

@@ -20,6 +20,62 @@ const list = (a) => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') +
 const go = (id, label) => ({ id, label });
 
 const skillNames = SKILLS.flatMap((g) => g.items.map(([n]) => n));
+const lc = (x) => x.charAt(0).toLowerCase() + x.slice(1);
+
+/* Main topic buttons (greeting, fallback, "tell me more about what?"). */
+export const TOPIC_OPTIONS = [
+  { label: 'Experience', send: 'Experience' },
+  { label: 'Projects', send: 'Projects' },
+  { label: 'Skills', send: 'Skills' },
+  { label: 'Research', send: 'Research' },
+  { label: 'Resume', send: 'Resume' },
+  { label: 'Contact', send: 'Contact' },
+];
+
+/* Projects: a picker, then one project at a time. */
+const PROJECT_SHORT = { chart: 'Chart Retrieval', clickless: 'ClickLess', fl: 'Federated Learning', face: 'Face Recognition' };
+const projectOptions = (except) => PROJECTS.filter((p) => p.id !== except)
+  .map((p) => ({ label: PROJECT_SHORT[p.id] || p.title, send: PROJECT_SHORT[p.id] || p.title }));
+function projectView(p) {
+  return {
+    text: `${p.title}${p.dates ? ' (' + p.dates + ')' : ''}: ${p.blurb} Key numbers: ${p.metrics.map((m) => `${m.v} ${m.l}`).join('; ')}.`,
+    more: p.points.map(strip).join(' '),
+    go: [go('projects', 'See projects')].concat(p.code ? [{ href: p.code, label: 'Code on GitHub' }] : []),
+    options: projectOptions(p.id),
+  };
+}
+
+/* Experience: ADP (industry) or ASU (teaching). */
+const EXP_OPTIONS = [{ label: 'ADP (industry)', send: 'ADP experience' }, { label: 'ASU (teaching)', send: 'ASU teaching experience' }];
+function adpView() {
+  return {
+    text: 'Yash spent nearly four years at ADP in Hyderabad, building the RUN payroll platform: ' +
+      EXPERIENCE.map((e) => `${e.role} (${e.dates}), ${lc(e.headline)}`).join('; ') + '.',
+    more: EXPERIENCE.map((e) => `${e.role}: ` + e.points.map(strip).join(' ')).join(' '),
+    go: [go('experience', 'See experience')],
+    options: [EXP_OPTIONS[1]],
+  };
+}
+function asuView() {
+  return {
+    text: 'At ASU, Yash works as ' + TEACHING.map((e) => `${e.role} (${e.dates}), ${lc(e.headline)}`).join('; ') + '.',
+    more: TEACHING.map((e) => `${e.role}: ` + e.points.map(strip).join(' ')).join(' '),
+    go: [go('experience', 'See experience')],
+    options: [EXP_OPTIONS[0]],
+  };
+}
+
+/* Sections a visitor can ask to be taken to. */
+const SECTION_NAMES = [
+  { id: 'home', label: 'Home', re: /\b(home|top)\b/ },
+  { id: 'about', label: 'About', re: /\babout\b/ },
+  { id: 'experience', label: 'Experience', re: /\bexperience|work history\b/ },
+  { id: 'projects', label: 'Projects', re: /\bprojects?\b/ },
+  { id: 'lab', label: 'Lab', re: /\blab\b/ },
+  { id: 'research', label: 'Research', re: /\bresearch|paper|publications?\b/ },
+  { id: 'skills', label: 'Skills', re: /\bskills?\b/ },
+  { id: 'contact', label: 'Contact', re: /\bcontact|form\b/ },
+];
 
 /* Skill views offered when someone asks about skills. Names must match
    js/data.js SKILLS; anything not found there is skipped automatically. */
@@ -62,7 +118,7 @@ const TOPICS = [
   {
     id: 'greet',
     words: ['hi', 'hello', 'hey', 'howdy', 'yo', 'greetings', 'morning', 'afternoon', 'evening'],
-    answer: () => ({ text: "Hi! I can tell you about Yash's work experience, projects, skills, research, and how to reach him. What would you like to know?" }),
+    answer: () => ({ text: 'Hi, what would you like to know?', options: TOPIC_OPTIONS }),
   },
   {
     id: 'who',
@@ -76,27 +132,18 @@ const TOPICS = [
     id: 'experience',
     words: ['experience', 'adp', 'work', 'job', 'career', 'role', 'employer', 'company', 'worked', 'professional', 'history', 'position'],
     answer: (q) => {
-      const lc = (x) => x.charAt(0).toLowerCase() + x.slice(1);
-      const adp = 'Yash spent nearly four years at ADP in Hyderabad, building the RUN payroll platform: ' +
-        EXPERIENCE.map((e) => `${e.role} (${e.dates}), ${lc(e.headline)}`).join('; ') + '.';
-      const asu = 'At ASU, Yash works as ' + TEACHING.map((e) => `${e.role} (${e.dates})`).join('; ') + '.';
       const askAdp = /\b(adp|payroll|run|hyderabad|industry)\b/.test(q);
       const askAsu = /\b(asu|teach|teaching|fellow|grader|university)\b/.test(q);
-      let text;
-      if (askAdp && !askAsu) text = adp + ' Highlights: ' + strip(EXPERIENCE[0].points[0]) + ' ' + strip(EXPERIENCE[1].points[0]);
-      else if (askAsu && !askAdp) text = asu;
-      else text = adp + ' ' + asu;
-      return { text, go: [go('experience', 'See experience')] };
+      if (askAdp && !askAsu) return adpView();
+      if (askAsu && !askAdp) return asuView();
+      return { text: 'Which experience would you like to hear about?', options: EXP_OPTIONS };
     },
   },
   {
     id: 'teaching',
     words: ['teaching', 'teach', 'ta', 'fellow', 'grader', 'grading', 'neon', 'ulc', 'krr', 'scholars', 'learners', 'students', 'cis', 'beanstalk', 'foundations', 'mentor', 'mentoring', 'instructor'],
     phrase: /teaching fellow|teaching assistant|knowledge representation|(do|does|doing|work|works|working|role|roles|job|jobs) (at|for|in) asu/,
-    answer: () => ({
-      text: TEACHING.map((e) => `${e.role}, ${e.org} (${e.dates}): ${e.headline.charAt(0).toLowerCase() + e.headline.slice(1)}.`).join(' '),
-      go: [go('experience', 'See experience')],
-    }),
+    answer: () => asuView(),
   },
   {
     id: 'eventdriven',
@@ -117,36 +164,31 @@ const TOPICS = [
   {
     id: 'projects',
     words: ['project', 'projects', 'built', 'build', 'portfolio', 'github', 'repo', 'repos', 'side', 'made', 'created'],
-    answer: () => ({
-      text: `${PROJECTS.length} projects: ` + PROJECTS.map((p) => `"${p.title}": ${p.blurb}`).join(' ') + ' Each card expands for details, and some link to the code on GitHub.',
-      go: [go('projects', 'See projects')],
-    }),
+    answer: () => ({ text: `Yash has ${PROJECTS.length} projects on this site. Which one would you like to hear about?`, options: projectOptions() }),
   },
   {
     id: 'chart',
+    phrase: /chart retrieval|chart project/,
     words: ['chart', 'charts', 'retrieval', 'clip', 'faiss', 'crbench', 'chartfinder', 'siglip', 'deplot', 'multimodal', 'vision', 'rerank', 'reranking', 'embedding', 'embeddings', 'slurm', 'gpu', 'vllm', 'hugging'],
-    answer: () => {
-      const p = PROJECTS.find((x) => x.id === 'chart');
-      return { text: p.points.map(strip).join(' '), go: [go('projects', 'See projects'), { href: p.code, label: 'Code on GitHub' }] };
-    },
+    answer: () => projectView(PROJECTS.find((x) => x.id === 'chart')),
   },
   {
     id: 'clickless',
+    phrase: /clickless|graphrag|car.buying/,
     words: ['graphrag', 'rag', 'agent', 'agents', 'neo4j', 'graph', 'rdf', 'shacl', 'car', 'automotive', 'clickless', 'verifier', 'qwen'],
-    answer: () => {
-      const p = PROJECTS.find((x) => x.id === 'clickless');
-      return { text: p.points.map(strip).join(' '), go: [go('projects', 'See projects'), { href: p.code, label: 'Code on GitHub' }] };
-    },
+    answer: () => projectView(PROJECTS.find((x) => x.id === 'clickless')),
   },
   {
     id: 'fl',
-    words: ['federated', 'greengrass', 'iot', 'lenet', 'mnist', 'edge', 'aggregator', 'lambda', 'mqtt', 'workers'],
-    answer: () => ({ text: PROJECTS.find((x) => x.id === 'fl').points.map(strip).join(' '), go: [go('projects', 'See projects')] }),
+    phrase: /federated/,
+    words: ['federated', 'learning', 'greengrass', 'iot', 'lenet', 'mnist', 'edge', 'aggregator', 'lambda', 'mqtt', 'workers'],
+    answer: () => projectView(PROJECTS.find((x) => x.id === 'fl')),
   },
   {
     id: 'face',
+    phrase: /face recognition|face project/,
     words: ['face', 'recognition', 'autoscaling', 'autoscaler', 'sqs', 'dynamodb', 'inference', 'elastic', 'caching', 'cache'],
-    answer: () => ({ text: PROJECTS.find((x) => x.id === 'face').points.map(strip).join(' '), go: [go('projects', 'See projects')] }),
+    answer: () => projectView(PROJECTS.find((x) => x.id === 'face')),
   },
   {
     id: 'skills',
@@ -192,19 +234,41 @@ const TOPICS = [
     answer: () => ({ text: "Here's Yash's resume as a PDF. It opens in a new tab.", go: [{ href: SITE.resume, label: 'Open resume' }] }),
   },
   {
+    id: 'availability',
+    words: ['available', 'availability', 'start', 'starting', 'join', 'joining', 'graduate', 'graduation', 'graduating', 'notice', 'when', 'fulltime', 'full-time', 'type'],
+    phrase: /start date|when can (he|you) (start|join)|job type|what (kind|type) of (role|job)s?|when (does|will) he graduate/,
+    answer: () => ({
+      text: `Yash graduates with his M.S. in Computer Science from ASU in May 2027 and is open to full-time software roles, especially backend, full-stack, and AI/ML. For a specific start date, email him at ${SITE.email}.`,
+      go: [{ href: SITE.resume, label: 'View resume' }, go('contact', 'Contact')],
+    }),
+  },
+  {
+    id: 'visa',
+    words: ['visa', 'sponsorship', 'sponsor', 'authorization', 'authorized', 'opt', 'cpt', 'h1b', 'h-1b', 'citizen', 'citizenship', 'immigration'],
+    answer: () => ({ text: `For questions about visa or work authorization, please email Yash directly at ${SITE.email}.`, go: [go('contact', 'Contact')] }),
+  },
+  {
     id: 'location',
-    words: ['where', 'located', 'location', 'based', 'live', 'city', 'tempe', 'arizona', 'relocate', 'remote', 'visa'],
-    answer: () => ({ text: `Yash is based in ${SITE.location}. For questions about relocation, remote work, or work authorization, please email him directly at ${SITE.email}.` }),
+    words: ['where', 'located', 'location', 'based', 'live', 'city', 'tempe', 'arizona', 'relocate', 'relocation', 'remote'],
+    answer: () => ({ text: `Yash is based in ${SITE.location}. For questions about relocation or remote work, email him at ${SITE.email}.` }),
+  },
+  {
+    id: 'pitch',
+    words: ['hire', 'stand', 'standout', 'strengths', 'strength', 'unique', 'why', 'best', 'fit', 'choose'],
+    phrase: /why (should|would) (i|we|you) hire|stand out|what makes (him|you)|why (yash|him)|strongest|best fit/,
+    answer: () => ({
+      text: [
+        `Production experience: ~4 years at ADP shipping features used by 750K+ clients and an event-driven platform handling 25K+ events a day.`,
+        `AI/ML depth: multimodal chart retrieval that beats the published state of the art, a GraphRAG agent with a verified claim checker, and a co-authored LLM reasoning paper.`,
+        `Teaches what he builds: Cloud Computing Teaching Fellow and grader at ASU, with a 4.00 GPA in his M.S.`,
+      ].join(' '),
+      go: [{ href: SITE.resume, label: 'View resume' }, go('contact', 'Contact')],
+    }),
   },
   {
     id: 'awards',
     words: ['award', 'awards', 'recognition', 'recognized', 'quarter', 'honor', 'honors', 'won'],
     answer: () => ({ text: AWARDS.map((a) => `${a.t}: ${a.d}`).join(' '), go: [go('experience', 'See recognition')] }),
-  },
-  {
-    id: 'site',
-    words: ['website', 'site', 'react', 'made', 'theme', 'dark', 'light', 'search', 'shortcut'],
-    answer: () => ({ text: 'This site is built with React and runs on GitHub Pages. Press Ctrl/Cmd+K to search it, and try the Lab to see an event-delivery pipeline retry in real time.', go: [go('lab', 'Open the Lab')] }),
   },
   {
     id: 'thanks',
@@ -218,7 +282,7 @@ const TOPICS = [
   },
 ];
 
-export function reply(input) {
+function answer(input) {
   const q = norm(input).trim();
   const tokens = q.split(/\s+/).filter((t) => t && !STOP.has(t));
   if (!tokens.length) return { text: 'Ask me about experience, projects, skills, research, education, or how to get in touch.' };
@@ -258,7 +322,7 @@ export function reply(input) {
       go: [go('skills', 'See all skills')],
     };
   }
-  const ask = q.match(/(?:know|use|using|familiar with|experience (?:with|in)|worked with|work with|proficient in) (?!for\b|in\b|with\b|the\b|a\b)([a-z0-9.+#/-]{2,})/);
+  const ask = q.match(/(?:know|use|using|familiar with|experience (?:with|in)|worked with|work with|proficient in) (?!for\b|in\b|with\b|the\b|a\b|about\b|more\b|his\b|him\b|what\b|how\b)([a-z0-9.+#/-]{2,})/);
   if (ask && !hit && bestScore < 3) {
     const term = ask[1].replace(/\?$/, '');
     const shown = (input.match(new RegExp(term.replace(/[.+#/-]/g, '\\$&'), 'i')) || [term])[0];
@@ -273,9 +337,83 @@ export function reply(input) {
     };
   }
   if (best && bestScore >= 1) return best.answer(q);
+  return null;
+}
+
+/* ---------- Typo tolerance ---------- */
+function editDistance(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+const VOCAB = Array.from(new Set(TOPICS.flatMap((t) => t.words).concat(
+  ['skills', 'skill', 'frontend', 'backend', 'cloud', 'devops', 'projects', 'experience', 'resume', 'contact', 'research', 'education'],
+))).filter((w) => w.length >= 4);
+// Everyday words that should never be "corrected" into a topic keyword.
+const COMMON = new Set('here there were want what when show open take more good need know tell them then than much many also like help make does done some your yours this that with from have been into over only very well just more most made mean said same such sure their these they time will would could should about after again because before being below between both down during each further hers herself himself itself just once other ought ours ourselves same shall theirs themselves those through under until upon whom whose why yourself thanks thank cool nice great okay'.split(' '));
+function correct(input) {
+  const fixes = [];
+  const out = norm(input).split(/\s+/).map((tok) => {
+    if (tok.length < 4 || STOP.has(tok) || COMMON.has(tok) || VOCAB.includes(tok) || skillNames.some((n) => norm(n).includes(tok))) return tok;
+    const max = tok.length >= 7 ? 2 : 1;
+    let best = null, bestD = max + 1;
+    for (const w of VOCAB) { const dd = editDistance(tok, w); if (dd < bestD || (dd === bestD && best && w.length > best.length)) { best = w; bestD = dd; } }
+    if (best && bestD <= max) { fixes.push(best); return best; }
+    return tok;
+  });
+  return fixes.length ? { text: out.join(' '), fixes } : null;
+}
+
+/* ---------- Public entry point ----------
+   ctx carries what the chat remembers: the last answer's "more" text, for
+   "tell me more". Replies may include:
+     text, go (links), options (buttons), more (deeper detail), fallback. */
+export function reply(input, ctx = {}) {
+  const q = norm(input).trim();
+
+  // "Tell me more" about the last answer.
+  if (/^(i want to |i d like to |can you |could you |please )?((tell me|know|hear|learn|share|give me|show me) )?more( (please|details|detail|info|information|about (that|this|it)))?( please)?$|^(go on|continue|elaborate|more details|details)$/.test(q)) {
+    if (ctx.more) return { text: ctx.more, go: ctx.moreGo };
+    return { text: 'Tell you more about what?', options: TOPIC_OPTIONS };
+  }
+
+  // "Take me to projects" → confirm first.
+  const nav = q.match(/\b(take me to|go to|open|show me|show|navigate to|jump to|scroll to|bring me to)\b/);
+  if (nav) {
+    const sec = SECTION_NAMES.find((x) => x.re.test(q.slice(nav.index)));
+    if (sec) {
+      const summary = answer(sec.id === 'home' ? 'who is yash' : sec.id === 'lab' ? 'lab retries kafka' : sec.label) ||
+        { text: `The ${sec.label} section is on this page.` };
+      return {
+        text: `Do you want me to take you to the ${sec.label} section on the website?`,
+        options: [
+          { label: 'Yes', action: 'goto', id: sec.id },
+          { label: 'No', send: 'No', preset: summary },
+        ],
+      };
+    }
+  }
+
+  // Typos: answer with the closest known words, and say what we assumed.
+  const fix = correct(input);
+  if (fix) {
+    const r2 = answer(fix.text);
+    if (r2) return { ...r2, text: `I'm assuming you want to know about “${fix.fixes.join('”, “')}”. ` + r2.text };
+  }
+
+  const r = answer(input);
+  if (r) return r;
+
   return {
-    text: "I'm not sure about that one. I can answer questions on Yash's experience, projects, skills, research, and education, or you can email him at " + SITE.email + '.',
-    go: [go('contact', 'Contact')],
+    text: "I'm not sure about that one. Pick a topic below, or send Yash your question directly.",
+    options: TOPIC_OPTIONS.concat([{ label: 'Send Yash a message', action: 'contact', question: input }]),
     fallback: true,
   };
 }
