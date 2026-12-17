@@ -688,8 +688,7 @@ button{font:inherit;color:inherit;}
   border:0;border-radius:50%;background:none;cursor:pointer;
   transition:transform .15s ease;filter:drop-shadow(0 8px 14px rgba(0,0,0,.28));
 }
-.chat-fab:not(.is-open){transform:translateY(var(--drift,0px)) rotate(var(--tilt,0deg));transition:transform .35s cubic-bezier(.3,1.6,.5,1);}
-.chat-fab:not(.is-open):hover{transform:translateY(calc(var(--drift,0px) - 3px));}
+.chat-fab:not(.is-open):hover{transform:translateY(-3px);}
 .chat-fab .robot{width:84px;height:84px;}
 .chat-fab.is-open{width:52px;height:52px;background:var(--amber);color:#14100a;filter:none;box-shadow:0 8px 24px rgba(0,0,0,.35);}
 .chat-bubble{

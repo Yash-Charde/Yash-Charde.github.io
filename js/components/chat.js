@@ -164,22 +164,6 @@ export function Chat({ open, setOpen }) {
     return () => { clearTimeout(first); clearInterval(every); clearTimeout(off); };
   }, [open]);
 
-  // Scroll effect: the robot drops a little while you scroll down and lifts
-  // while you scroll up, then springs back when scrolling stops.
-  const [drift, setDrift] = useState(0);
-  useEffect(() => {
-    let lastY = window.scrollY, idle;
-    const onScroll = () => {
-      const dy = window.scrollY - lastY;
-      lastY = window.scrollY;
-      if (!dy || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      setDrift(Math.max(-18, Math.min(18, dy * 0.6)));
-      clearTimeout(idle);
-      idle = setTimeout(() => setDrift(0), 140);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => { window.removeEventListener('scroll', onScroll); clearTimeout(idle); };
-  }, []);
 
   // What the bot remembers for "tell me more".
   const ctx = useRef({});
@@ -280,7 +264,6 @@ export function Chat({ open, setOpen }) {
           </button>
         </div>` : null}
       <button type="button" ref=${btn} className=${'chat-fab' + (open ? ' is-open' : '')} aria-expanded=${open}
-        style=${{ '--drift': drift + 'px', '--tilt': (drift * 0.5) + 'deg' }}
         aria-label=${open ? 'Close chat' : 'Ask about Yash, chat assistant'}
         onClick=${() => { setBubble(false); setOpen(!open); }}>
         ${open
