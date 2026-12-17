@@ -24,12 +24,12 @@ function Section({ id, title, dek, children }) {
 /* ---------- Typed tagline ----------
    Types each role, pauses, backspaces, then types the next, on a loop.
    The prefix ("// ") stays put. Screen readers get every role at once;
-   reduced-motion visitors see the first role, still. The longest role is
+   The longest role is
    laid out invisibly underneath so nothing shifts while typing. */
 function Typewriter({ prefix = '', phrases, className }) {
-  const reduce = (() => {
-    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
-  })();
+  // Typing is a text change, not movement, so it runs even when the phone
+  // has Reduce Motion turned on (iPhones often do).
+  const reduce = false;
   const [i, setI] = useState(0);
   const [n, setN] = useState(reduce ? phrases[0].length : 0);
   const [deleting, setDeleting] = useState(false);

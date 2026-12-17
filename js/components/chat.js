@@ -79,6 +79,12 @@ export function Chat({ open, setOpen }) {
     first.current = false;
   }, [open]);
 
+  // On phones the chat takes over the screen: lock the page behind it.
+  useEffect(() => {
+    document.documentElement.classList.toggle('chat-open', open);
+    return () => document.documentElement.classList.remove('chat-open');
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const k = (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) setOpen(false); };
@@ -108,7 +114,7 @@ export function Chat({ open, setOpen }) {
   const showChips = msgs.length < 3;
 
   return html`
-    <div className="chat">
+    <div className=${'chat' + (open ? ' is-open' : '')}>
       ${open ? html`
         <section className="chat-panel" role="dialog" aria-label="Ask about Yash" aria-modal="false"
           onKeyDown=${(e) => { if (e.key === 'Escape') setOpen(false); }}>
