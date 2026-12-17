@@ -231,11 +231,13 @@ export function Lab() {
         </div>
         <div className="lab-logwrap">
           <h3 id="labLogTitle">Delivery log</h3>
-          <ol className="lab-log" id="labLog" role="log" aria-live="polite" aria-labelledby="labLogTitle">
-            ${S.log.length === 0
-              ? html`<li className="empty">Nothing sent yet. Press Send event.</li>`
-              : S.log.map((l) => html`<li key=${l.id} className=${l.kind}>${l.text}</li>`)}
-          </ol>
+          <div role="log" aria-live="polite" aria-labelledby="labLogTitle">
+            <ol className="lab-log" id="labLog">
+              ${S.log.length === 0
+                ? html`<li className="empty">Nothing sent yet. Press Send event.</li>`
+                : S.log.map((l) => html`<li key=${l.id} className=${l.kind}>${l.text}</li>`)}
+            </ol>
+          </div>
         </div>
       </div>
       <p className="lab-note">At-least-once delivery: a failed attempt is retried until it succeeds, so consumers must tolerate duplicates (for example by deduplicating on event ID). This is a simplified model, not the production system, which dispatched with MQReader and reprocessed failures with BatchRetry.</p>

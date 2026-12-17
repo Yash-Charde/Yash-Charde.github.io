@@ -55,7 +55,7 @@ function Typewriter({ prefix = '', phrases, className }) {
   const longest = phrases.reduce((a, b) => (b.length > a.length ? b : a), '');
   return html`
     <p className=${className + ' typewriter' + (pausing ? ' is-paused' : '')}>
-      <span className="sr-only">${prefix + phrases.join(', ')}</span>
+      <span className="sr-only">${'Roles: ' + phrases.join(', ')}</span>
       <span className="tw-ghost" aria-hidden="true">${prefix + longest}</span>
       <span className="tw-live" aria-hidden="true">${prefix}${word.slice(0, n)}<span className="tw-caret"></span></span>
     </p>`;
@@ -82,7 +82,7 @@ export function Hero() {
         <div className="hero-copy">
           <${Typewriter} className="hero-role" prefix="// " phrases=${ROLES}/>
           <h1 id="home-title">${SITE.name}</h1>
-          <p className="lede">Software engineer with <b>~4 years</b> building production backend systems and full-stack features, now pursuing an <b>M.S. in Computer Science at Arizona State University</b> (4.00 GPA). At ADP I architected an event-driven platform that fans business events out to security tools over REST, IBM MQ, and Kafka, and saved <b>$180K a year</b> by moving 48,000+ clients to Local Delivery. Now I build AI/ML and LLM systems, from multimodal chart retrieval and GraphRAG agents to elastic inference on AWS, and co-authored a paper on robust latent reasoning in LLMs (v1 at an ICML 2026 workshop).</p>
+          <p className="lede">Software engineer with <b><span aria-hidden="true">~4</span><span className="sr-only">about 4</span> years</b> building production backend systems and full-stack features, now pursuing an <b>M.S. in Computer Science at Arizona State University</b> (4.00 GPA). At ADP I architected an event-driven platform that fans business events out to security tools over REST, IBM MQ, and Kafka, and saved <b>$180K a year</b> by moving 48,000+ clients to Local Delivery. Now I build AI/ML and LLM systems, from multimodal chart retrieval and GraphRAG agents to elastic inference on AWS, and co-authored a paper on robust latent reasoning in LLMs (v1 at an ICML 2026 workshop).</p>
           <div className="cta-row">
             <a className="btn btn-primary" href="#projects" onClick=${(e) => { e.preventDefault(); goTo('projects'); }}>See the work</a>
             <a className="btn btn-ghost" href="#contact" onClick=${(e) => { e.preventDefault(); goTo('contact'); }}>Get in touch</a>
@@ -94,7 +94,7 @@ export function Hero() {
       </div>
       <div className="wrap">
         <dl className="stats">
-          ${STATS.map((s) => html`<div key=${s.l} className="stat card"><dt>${s.l}</dt><dd>${s.v}</dd></div>`)}
+          ${STATS.map((s) => html`<div key=${s.l} className="stat card"><dt>${s.l}</dt><dd>${s.sr ? html`<span aria-hidden="true">${s.v}</span><span className="sr-only">${s.sr}</span>` : s.v}</dd></div>`)}
         </dl>
       </div>
     </section>`;

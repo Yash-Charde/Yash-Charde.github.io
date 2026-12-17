@@ -78,7 +78,7 @@ export const SECTIONS = [
 ];
 
 export const STATS = [
-  { v: '~4', l: 'years experience' },
+  { v: '~4', sr: 'about 4', l: 'years experience' },
   { v: '4.00', l: 'MS GPA' },
   { v: '$180K', l: 'saved per year' },
   { v: '48K+', l: 'clients migrated' },

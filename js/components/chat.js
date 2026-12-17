@@ -80,10 +80,19 @@ export function Chat({ open, setOpen }) {
   }, [open]);
 
   // On phones the chat takes over the screen: lock the page behind it.
+  const [phone, setPhone] = useState(() => window.matchMedia('(max-width:560px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width:560px)');
+    const on = () => setPhone(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
   useEffect(() => {
     document.documentElement.classList.toggle('chat-open', open);
-    return () => document.documentElement.classList.remove('chat-open');
-  }, [open]);
+    const behind = [document.querySelector('.skip'), document.querySelector('.top'), document.getElementById('main'), document.querySelector('.site-footer')];
+    behind.forEach((el) => el && (open && phone ? el.setAttribute('inert', '') : el.removeAttribute('inert')));
+    return () => { document.documentElement.classList.remove('chat-open'); behind.forEach((el) => el && el.removeAttribute('inert')); };
+  }, [open, phone]);
 
   useEffect(() => {
     if (!open) return;
@@ -143,9 +152,9 @@ export function Chat({ open, setOpen }) {
   return html`
     <div className=${'chat' + (open ? ' is-open' : '')}>
       ${open ? html`
-        <section className="chat-panel" role="dialog" aria-label="Ask about Yash" aria-modal="false"
+        <section className="chat-panel" role="dialog" aria-label="Ask about Yash" aria-modal=${phone ? "true" : "false"}
           onKeyDown=${(e) => { if (e.key === 'Escape') setOpen(false); }}>
-          <header className="chat-head">
+          <div className="chat-head">
             <div className="chat-id"><span className="bot-badge"><${Robot} busy=${typing}/></span><div><h2>Ask about Yash</h2><p>Answers come from this site</p></div></div>
             <div className="chat-head-tools">
             <button type="button" className="new-chat" onClick=${newChat} disabled=${msgs.length < 2}>
@@ -155,7 +164,7 @@ export function Chat({ open, setOpen }) {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
             </button>
             </div>
-          </header>
+          </div>
           <div className="chat-log" role="log" aria-live="polite" aria-label="Conversation">
             ${msgs.map((m, i) => html`
               <div key=${i} className=${'msg ' + m.from}>
@@ -184,9 +193,12 @@ export function Chat({ open, setOpen }) {
           </form>
         </section>` : null}
       <button type="button" ref=${btn} className=${'chat-fab' + (open ? ' is-open' : '')} aria-expanded=${open}
+        aria-label=${open ? 'Close chat' : 'Ask about Yash, chat assistant'}
         onClick=${() => setOpen(!open)}>
-        <span className="bot-badge" aria-hidden="true"><${Robot}/></span>
-        <span>${open ? 'Close' : 'Ask about Yash'}</span>
+        ${open
+          ? html`<span className="fab-x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>`
+          : html`<span className="bot-badge" aria-hidden="true"><${Robot}/></span>`}
+        <span>${open ? 'Close chat' : 'Ask about Yash'}</span>
       </button>
     </div>`;
 }
