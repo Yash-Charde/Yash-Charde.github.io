@@ -3,51 +3,62 @@ import { html } from '../react.js';
 /* Architecture diagrams. Classes (dg-*) are styled in css/style.css. */
 
 export const FlDiagram = () => html`
-<svg viewBox="0 0 720 300" role="img" aria-labelledby="fl-t fl-d">
-                <title id="fl-t">Federated learning architecture</title>
-                <desc id="fl-d">Ten EC2 workers upload local weights to S3. An S3 event triggers a Lambda aggregator, which produces a global model for the next round. Edge devices running IoT Greengrass components, triggered over MQTT, upload models with scoped permissions.</desc>
-                <defs>
-                  <marker id="arr-fl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path className="dg-arrow" d="M1.5 1.5 L8.5 5 L1.5 8.5"/></marker>
-                </defs>
+<svg viewBox="0 0 720 310" role="img" aria-labelledby="fl-t fl-d">
+  <title id="fl-t">Federated learning architecture</title>
+  <desc id="fl-d">Ten EC2 workers each train LeNet-5 on their own MNIST partition and upload local models to an S3 local bucket. Each upload triggers a Lambda aggregator, which averages the ten local models, evaluates the result, and writes the next global model and per-round metrics to an S3 global bucket. Workers download the global model to start the next round. In the edge version, each worker runs AWS IoT Greengrass Core, and an MQTT message on a next-round topic starts each round.</desc>
+  <defs>
+    <marker id="arr-fl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path className="dg-arrow" d="M1.5 1.5 L8.5 5 L1.5 8.5"/></marker>
+  </defs>
 
-                <path className="dg-edge" d="M615,60 V26 H100 V58" markerEnd="url(#arr-fl)"/>
-                <path className="dg-flow" d="M615,60 V26 H100 V58"/>
-                <text className="dg-label" x="357" y="16" textAnchor="middle">global model for the next round</text>
+  <rect className="dg-box is-t" x="14" y="14" width="200" height="50" rx="6"/>
+  <text className="dg-title" x="114" y="36" textAnchor="middle">MQTT next-round topic</text>
+  <text className="dg-sub" x="114" y="53" textAnchor="middle">AWS IoT Core, edge version</text>
+  <path className="dg-edge" d="M110,64 V104" markerEnd="url(#arr-fl)"/>
+  <path className="dg-flow" d="M110,64 V104"/>
+  <text className="dg-label" x="118" y="90">starts each round</text>
 
-                <rect className="dg-box" x="20" y="60" width="160" height="64" rx="6"/>
-                <text className="dg-title" x="100" y="88" textAnchor="middle">EC2 workers</text>
-                <text className="dg-sub" x="100" y="106" textAnchor="middle">10 nodes, LeNet-5</text>
+  <rect className="dg-box" x="20" y="106" width="180" height="92" rx="6"/>
+  <text className="dg-title" x="110" y="132" textAnchor="middle">10 workers</text>
+  <text className="dg-sub" x="110" y="152" textAnchor="middle">EC2, LeNet-5, own data</text>
+  <text className="dg-sub" x="110" y="170" textAnchor="middle">5 epochs per round</text>
+  <text className="dg-sub" x="110" y="188" textAnchor="middle">+ Greengrass Core (edge)</text>
 
-                <path className="dg-edge" d="M180,92 H285" markerEnd="url(#arr-fl)"/>
-                <path className="dg-flow" d="M180,92 H285"/>
-                <text className="dg-label" x="232" y="82" textAnchor="middle">local weights</text>
+  <path className="dg-edge" d="M200,128 C250,128 250,62 298,62" markerEnd="url(#arr-fl)"/>
+  <path className="dg-flow" d="M200,128 C250,128 250,62 298,62"/>
+  <text className="dg-label" x="258" y="122">local model</text>
 
-                <rect className="dg-box" x="285" y="60" width="140" height="64" rx="6"/>
-                <text className="dg-title" x="355" y="88" textAnchor="middle">Amazon S3</text>
-                <text className="dg-sub" x="355" y="106" textAnchor="middle">model updates</text>
+  <rect className="dg-box" x="300" y="30" width="150" height="64" rx="6"/>
+  <text className="dg-title" x="375" y="57" textAnchor="middle">S3 local bucket</text>
+  <text className="dg-sub" x="375" y="76" textAnchor="middle">updates/</text>
 
-                <path className="dg-edge" d="M425,92 H530" markerEnd="url(#arr-fl)"/>
-                <path className="dg-flow" d="M425,92 H530"/>
-                <text className="dg-label" x="477" y="82" textAnchor="middle">S3 event</text>
+  <path className="dg-edge" d="M450,62 C500,62 500,130 548,130" markerEnd="url(#arr-fl)"/>
+  <path className="dg-flow" d="M450,62 C500,62 500,130 548,130"/>
+  <text className="dg-label" x="470" y="52">upload event</text>
 
-                <rect className="dg-box is-a" x="530" y="60" width="170" height="64" rx="6"/>
-                <text className="dg-title" x="615" y="88" textAnchor="middle">AWS Lambda</text>
-                <text className="dg-sub" x="615" y="106" textAnchor="middle">aggregator</text>
+  <rect className="dg-box is-a" x="550" y="110" width="150" height="76" rx="6"/>
+  <text className="dg-title" x="625" y="138" textAnchor="middle">AWS Lambda</text>
+  <text className="dg-sub" x="625" y="157" textAnchor="middle">aggregate when all</text>
+  <text className="dg-sub" x="625" y="174" textAnchor="middle">10 arrive, evaluate</text>
 
-                <rect className="dg-box is-t" x="20" y="196" width="160" height="64" rx="6"/>
-                <text className="dg-title" x="100" y="224" textAnchor="middle">Edge devices</text>
-                <text className="dg-sub" x="100" y="242" textAnchor="middle">AWS IoT Greengrass</text>
+  <path className="dg-edge" d="M550,170 C500,170 500,236 452,236" markerEnd="url(#arr-fl)"/>
+  <path className="dg-flow" d="M550,170 C500,170 500,236 452,236"/>
+  <text className="dg-label" x="470" y="262">global model + metrics</text>
 
-                <path className="dg-edge" d="M180,228 H355 V126" markerEnd="url(#arr-fl)"/>
-                <path className="dg-flow" d="M180,228 H355 V126"/>
-                <text className="dg-label" x="192" y="219">MQTT trigger</text>
-                <text className="dg-label" x="192" y="247">scoped upload</text>
+  <rect className="dg-box" x="300" y="204" width="150" height="64" rx="6"/>
+  <text className="dg-title" x="375" y="231" textAnchor="middle">S3 global bucket</text>
+  <text className="dg-sub" x="375" y="250" textAnchor="middle">models/, metrics/</text>
 
-                <text className="dg-num" x="470" y="210">97.69%</text>
-                <text className="dg-label" x="470" y="230">accuracy, 10 cloud workers</text>
-                <text className="dg-num" x="470" y="262">97.39%</text>
-                <text className="dg-label" x="470" y="282">accuracy, Greengrass edge</text>
-              </svg>
+  <path className="dg-edge" d="M300,236 C250,236 250,178 202,178" markerEnd="url(#arr-fl)"/>
+  <path className="dg-flow" d="M300,236 C250,236 250,178 202,178"/>
+  <text className="dg-label" x="208" y="230">global model</text>
+
+  <text className="dg-label" x="20" y="226">5 rounds, no polling</text>
+
+  <text className="dg-num" x="20" y="266">97.69%</text>
+  <text className="dg-label" x="128" y="266">cloud accuracy</text>
+  <text className="dg-num" x="20" y="300">97.39%</text>
+  <text className="dg-label" x="128" y="300">edge accuracy</text>
+</svg>
 `;
 
 export const FaceDiagram = () => html`
