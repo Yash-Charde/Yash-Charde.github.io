@@ -73,19 +73,35 @@ const TOPICS = [
     id: 'projects',
     words: ['project', 'projects', 'built', 'build', 'portfolio', 'github', 'repo', 'repos', 'side', 'made', 'created'],
     answer: () => ({
-      text: 'Two cloud projects, both on AWS: ' + PROJECTS.map((p) => `"${p.title}", ${p.blurb.charAt(0).toLowerCase() + p.blurb.slice(1)}`).join(' ') + ' Each project card expands to show an architecture diagram.',
+      text: `${PROJECTS.length} projects: ` + PROJECTS.map((p) => `"${p.title}": ${p.blurb}`).join(' ') + ' Each card expands for details, and some link to the code on GitHub.',
       go: [go('projects', 'See projects')],
     }),
   },
   {
+    id: 'chart',
+    words: ['chart', 'charts', 'retrieval', 'clip', 'faiss', 'crbench', 'chartfinder', 'siglip', 'deplot', 'multimodal', 'vision', 'rerank', 'reranking', 'embedding', 'embeddings', 'slurm', 'gpu', 'vllm', 'hugging'],
+    answer: () => {
+      const p = PROJECTS.find((x) => x.id === 'chart');
+      return { text: p.points.map(strip).join(' '), go: [go('projects', 'See projects'), { href: p.code, label: 'Code on GitHub' }] };
+    },
+  },
+  {
+    id: 'clickless',
+    words: ['graphrag', 'rag', 'agent', 'agents', 'neo4j', 'graph', 'rdf', 'shacl', 'car', 'automotive', 'clickless', 'verifier', 'qwen'],
+    answer: () => {
+      const p = PROJECTS.find((x) => x.id === 'clickless');
+      return { text: p.points.map(strip).join(' '), go: [go('projects', 'See projects'), { href: p.code, label: 'Code on GitHub' }] };
+    },
+  },
+  {
     id: 'fl',
     words: ['federated', 'greengrass', 'iot', 'lenet', 'mnist', 'edge', 'aggregator', 'lambda', 'mqtt', 'workers'],
-    answer: () => ({ text: PROJECTS[0].points.map(strip).join(' '), go: [go('projects', 'See projects')] }),
+    answer: () => ({ text: PROJECTS.find((x) => x.id === 'fl').points.map(strip).join(' '), go: [go('projects', 'See projects')] }),
   },
   {
     id: 'face',
     words: ['face', 'recognition', 'autoscaling', 'autoscaler', 'sqs', 'dynamodb', 'inference', 'elastic', 'caching', 'cache'],
-    answer: () => ({ text: PROJECTS[1].points.map(strip).join(' '), go: [go('projects', 'See projects')] }),
+    answer: () => ({ text: PROJECTS.find((x) => x.id === 'face').points.map(strip).join(' '), go: [go('projects', 'See projects')] }),
   },
   {
     id: 'skills',
@@ -105,9 +121,9 @@ const TOPICS = [
   },
   {
     id: 'education',
-    words: ['education', 'school', 'university', 'asu', 'arizona', 'degree', 'masters', "master's", 'ms', 'gpa', 'student', 'study', 'studying', 'course', 'courses', 'coursework', 'graduate', 'graduation', 'college'],
+    words: ['education', 'school', 'university', 'asu', 'arizona', 'degree', 'masters', "master's", 'ms', 'gpa', 'student', 'study', 'studying', 'course', 'courses', 'coursework', 'graduate', 'graduation', 'college', 'vnit', 'nagpur', 'btech', 'b.tech', 'bachelor', 'bachelors', 'undergrad', 'undergraduate'],
     answer: () => ({
-      text: `${EDUCATION.degree} at Arizona State University, ${EDUCATION.rows[1][1]}, with a 4.00 GPA. Coursework includes ${list(EDUCATION.coursework)}.`,
+      text: `${EDUCATION.degree} at Arizona State University, ${EDUCATION.rows[1][1]}, with a 4.00 GPA. Coursework includes ${list(EDUCATION.coursework)}. Before that: ${EDUCATION.prior.degree}, ${EDUCATION.prior.school} (${EDUCATION.prior.dates}).`,
       go: [go('about', 'See education')],
     }),
   },

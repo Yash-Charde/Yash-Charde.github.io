@@ -54,6 +54,7 @@ export const ABOUT = [
 
 export const EDUCATION = {
   degree: 'M.S. Computer Science',
+  prior: { degree: 'B.Tech. Computer Science & Engineering', school: 'VNIT Nagpur, India', dates: 'Jul 2017 – May 2021' },
   rows: [
     ['School', 'Arizona State University'],
     ['Duration', 'Aug 2025 – May 2027'],
@@ -132,30 +133,30 @@ export const TEACHING = [
 export const EXPERIENCE = [
   {
     id: 'senior',
-    role: 'Senior Member Technical',
+    role: 'Senior Member Technical (Software Engineer)',
     org: 'ADP Private Limited, Hyderabad, India',
     orgs: ['adp'],
     dates: 'Apr 2024 – Jun 2025',
     headline: '48,000+ clients migrated, $180K saved a year',
     points: [
-      'Built a consolidated invoices page in RUN with <b>React.js, Node.js, and REST APIs</b>: a responsive, mobile-friendly UI with consistent behavior across browsers and devices.',
-      'Shipped an end-to-end <b>Year-End Readiness Tracker</b> (React.js + ASP.NET Web API) giving clients a single dashboard for W-2 progress, deadlines, and required actions.',
-      'Optimized year-end billing and production workflows: cut billing processing time by <b>3 hours</b> and brought W-2 production down to <b>6 hours</b>. Migrated <b>48,000+ clients</b> to Local Delivery for <b>$180K</b> in annual savings.',
+      'Delivered the <b>RUN Ahead Billing</b> consolidated invoices page (<b>React.js, Node.js, ASP.NET Web API</b>), a responsive UI giving <b>750K+ clients</b> a single view of all invoices and cutting billing-related client calls by <b>65%</b>.',
+      'Spearheaded the <b>Year-End Readiness Tracker</b>, a single dashboard for W-2 progress, deadlines, and required actions. Cut billing processing time by <b>3 hours</b>, finished W-2 production within <b>6 hours</b>, and migrated <b>48,000+ clients</b> to Local Delivery for <b>$180K</b> in annual savings.',
+      'Adopted <b>GitHub Copilot</b> for AI-assisted code reviews and auto-generated Confluence summaries, cutting onboarding time by <b>40%</b> and pre-review bugs by <b>25%</b>.',
     ],
-    tags: ['React.js', 'Node.js', 'ASP.NET Web API', 'REST'],
+    tags: ['React.js', 'Node.js', 'ASP.NET Web API', 'REST', 'GitHub Copilot'],
   },
   {
     id: 'member',
-    role: 'Member Technical',
+    role: 'Member Technical (Software Engineer)',
     org: 'ADP Private Limited, Hyderabad, India',
     orgs: ['adp'],
     dates: 'Jul 2021 – Mar 2024',
-    headline: 'Event-driven integration platform over REST, IBM MQ and Kafka',
+    headline: '25K+ events a day to 12+ security consumers, at-least-once',
     points: [
-      'Architected an <b>event-driven integration platform</b> for GSO to receive, persist, and asynchronously fan out every RUN business event to downstream security consumers over REST, IBM MQ, and Kafka using shared integration contracts.',
+      'Developed an <b>event-driven integration platform</b> for GSO that receives, persists, and fans out every RUN business event to <b>12+ downstream security consumers</b> across 3 channels (REST, IBM MQ, Kafka), processing <b>25K+ events a day</b> with at-least-once delivery.',
       'Maintained the core processing components, <b>MQReader</b> (consumer and dispatcher) and <b>BatchRetry</b> (retry and reprocessing), keeping delivery at-least-once and resilient across distributed messaging workflows.',
-      'Built <b>RED fraud alert</b> email notifications for security-sensitive events, and led production support, incident triage, and root-cause analysis on high-priority event pipelines.',
-      'Modernized the shipping details page, integrating delivery preferences into an MVC architecture to cut manual follow-ups and simplify the workflow.',
+      'Implemented <b>fraud-alert notifications</b>, cutting alert delivery to the GSO security team from over an hour to <b>under 2 minutes</b>, and led root-cause analysis for <b>40+ incidents</b> on security-sensitive pipelines.',
+      'Modernized the shipping details page in an MVC architecture, cutting workflow steps from <b>10 to 4</b> and reducing manual follow-ups.',
     ],
     tags: ['IBM MQ', 'Kafka', 'REST', 'MVC'],
   },
@@ -167,6 +168,32 @@ export const AWARDS = [
 ];
 
 export const PROJECTS = [
+  {
+    id: 'chart',
+    title: 'Query-Aware Chart Retrieval',
+    dates: 'Sep 2026 – Dec 2026',
+    code: 'https://github.com/Yash-Charde/query-aware-chart-retrieval',
+    blurb: 'Retrieval pipeline that finds the right chart for a natural-language question, across 83,000 charts.',
+    metrics: [{ v: '47.5%', l: 'R@1 on CRBench (vs 45.1% SOTA)' }, { v: '98.2%', l: 'Recall@10 with reranking' }],
+    points: [
+      'Engineered the end-to-end retrieval pipeline, processing <b>83,000 charts</b> with Qwen2.5-VL and DePlot (33 A100 GPU-hours on SLURM) and indexing them with BGE, CLIP, and SigLIP encoders and FAISS search.',
+      'Fine-tuned <b>Long-CLIP-L</b> with look-alike hard negatives to beat the published ChartFinder model on every CRBench metric (<b>R@1 47.5% vs 45.1%</b>); cross-encoder reranking reached <b>98.2% Recall@10</b> over 21,862 charts.',
+    ],
+    tags: ['PyTorch', 'Hugging Face', 'FAISS', 'vLLM', 'SLURM', 'Multimodal retrieval'],
+  },
+  {
+    id: 'clickless',
+    title: 'ClickLess Automotive: GraphRAG Agent',
+    dates: 'Oct 2026 – Nov 2026',
+    code: 'https://github.com/Yash-Charde/automotive-knowledge-agent',
+    blurb: 'A car-buying agent that grounds every recommendation in a knowledge graph, with a verifier that checks each claim.',
+    metrics: [{ v: '100%', l: 'of 3,808 planted errors caught' }, { v: '70%', l: 'of top-3 picks changed by reviews' }],
+    points: [
+      'Benchmarked a <b>GraphRAG</b> car-buying agent against 4 stripped-down versions over <b>300 test runs</b>, showing owner-review sentiment changes the top 3 picks in <b>70%</b> of requests; <b>100%</b> of shown cars met the buyer\'s limits.',
+      'Stress-tested the claim verifier with <b>3,808 planted errors</b> (100% caught) and SHACL-validated the RDF provenance graph (7 of 7 corruptions rejected), so every claim cites a record.',
+    ],
+    tags: ['Python', 'Neo4j', 'Qwen', 'RDF', 'SHACL', 'GraphRAG'],
+  },
   {
     id: 'fl',
     title: 'Federated Learning System on AWS Cloud and Edge',
@@ -182,6 +209,7 @@ export const PROJECTS = [
   {
     id: 'face',
     title: 'Scalable Cloud-Native Face Recognition Pipeline on AWS',
+    dates: 'Jan 2026 – Mar 2026',
     blurb: 'Elastic web tier, SQS-decoupled PyTorch inference and a custom autoscaler that scales 0 to 15 instances.',
     metrics: [{ v: '0 → 15', l: 'EC2 autoscaling' }, { v: '~3x', l: 'warm-cache speedup' }],
     points: [
@@ -206,8 +234,9 @@ export const PAPER = {
 };
 
 export const SKILLS = [
-  { g: 'Languages', items: [['Python', 1], ['JavaScript (ES6+)', 1], ['TypeScript', 1], ['C / C++'], ['C#'], ['Java'], ['PL/SQL'], ['SQL'], ['HTML / CSS']] },
-  { g: 'Frameworks & Libraries', items: [['React.js', 1], ['Node.js', 1], ['Express.js', 1], ['Angular'], ['ASP.NET Core'], ['Microservices'], ['RESTful APIs'], ['MVC'], ['Tailwind CSS'], ['Cypress'], ['D3.js'], ['PyTorch'], ['TensorFlow'], ['Scikit-learn'], ['OpenCV'], ['Pandas / NumPy']] },
-  { g: 'Cloud & Tools', items: [['AWS (EC2, S3, Lambda, DynamoDB, API Gateway)', 1], ['Docker'], ['Kubernetes'], ['Jenkins'], ['CI/CD'], ['Git / GitHub / Bitbucket']] },
+  { g: 'Languages', items: [['Python', 1], ['JavaScript (ES6+)', 1], ['TypeScript', 1], ['C / C++'], ['C#'], ['Java'], ['PL/SQL'], ['SQL (MySQL, PostgreSQL)'], ['HTML / CSS']] },
+  { g: 'Frameworks & Libraries', items: [['React.js', 1], ['Node.js', 1], ['Express.js', 1], ['Angular'], ['ASP.NET Core'], ['ASP.NET Web API'], ['Microservices'], ['RESTful APIs'], ['MVC'], ['Tailwind CSS'], ['Cypress'], ['D3.js'], ['PyTorch', 1], ['TensorFlow'], ['Hugging Face'], ['vLLM'], ['FAISS'], ['Scikit-learn'], ['OpenCV'], ['Pandas / NumPy']] },
+  { g: 'Cloud & Tools', items: [['AWS (EC2, S3, Lambda, SQS, DynamoDB, API Gateway, IAM, VPC)', 1], ['Kafka', 1], ['IBM MQ'], ['Event-Driven Architecture', 1], ['Docker'], ['Kubernetes'], ['Jenkins'], ['CI/CD'], ['SLURM'], ['Git / GitHub / Bitbucket']] },
+  { g: 'AI Tools', items: [['Claude API'], ['Claude Code'], ['Codex'], ['GitHub Copilot']] },
   { g: 'Practices & Platforms', items: [['Agile'], ['Jira'], ['Postman'], ['Splunk'], ['Figma'], ['Linux / Ubuntu']] },
 ];

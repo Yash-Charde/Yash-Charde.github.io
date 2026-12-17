@@ -70,7 +70,7 @@ export function Hero() {
         <div className="hero-copy">
           <${Typewriter} className="hero-role" text="// full-stack development, distributed systems, cloud & DevOps"/>
           <h1 id="home-title">${SITE.name}</h1>
-          <p className="lede">Software engineer with <b>3.8+ years</b> building production backend systems and full-stack features, now pursuing an <b>M.S. in Computer Science at Arizona State University</b> (4.00 GPA). At ADP I architected an event-driven platform that fans business events out to security tools over REST, IBM MQ, and Kafka, and saved <b>$180K a year</b> by moving 48,000+ clients to Local Delivery. I also build distributed ML systems on AWS and co-authored an ICML 2026 workshop paper on latent reasoning in LLMs.</p>
+          <p className="lede">Software engineer with <b>3.8+ years</b> building production backend systems and full-stack features, now pursuing an <b>M.S. in Computer Science at Arizona State University</b> (4.00 GPA). At ADP I architected an event-driven platform that fans business events out to security tools over REST, IBM MQ, and Kafka, and saved <b>$180K a year</b> by moving 48,000+ clients to Local Delivery. Now I build AI/ML and LLM systems, from multimodal chart retrieval and GraphRAG agents to elastic inference on AWS, and co-authored an ICML 2026 workshop paper on latent reasoning in LLMs.</p>
           <div className="cta-row">
             <a className="btn btn-primary" href="#projects" onClick=${(e) => { e.preventDefault(); goTo('projects'); }}>See the work</a>
             <a className="btn btn-ghost" href="#contact" onClick=${(e) => { e.preventDefault(); goTo('contact'); }}>Get in touch</a>
@@ -103,6 +103,14 @@ export function About() {
           <dl className="facts">
             ${EDUCATION.rows.map(([k, v]) => html`<div key=${k}><dt>${k}</dt><dd>${v}</dd></div>`)}
           </dl>
+          ${EDUCATION.prior ? html`
+            <div className="prior-degree">
+              <p className="sub">${EDUCATION.prior.degree}</p>
+              <dl className="facts">
+                <div><dt>School</dt><dd>${EDUCATION.prior.school}</dd></div>
+                <div><dt>Duration</dt><dd>${EDUCATION.prior.dates}</dd></div>
+              </dl>
+            </div>` : null}
         </article>
         <article className="card">
           <h3 className="card-title">Coursework</h3>
@@ -168,6 +176,11 @@ function Project({ p, Diagram }) {
   const bodyId = 'proj-' + p.id;
   return html`
     <article className=${'card project' + (open ? ' is-open' : '')} aria-labelledby=${bodyId + '-t'}>
+      ${p.dates || p.code ? html`
+        <div className="proj-top">
+          ${p.dates ? html`<span className="chip">${p.dates}</span>` : html`<span></span>`}
+          ${p.code ? html`<a className="code-link" href=${p.code} target="_blank" rel="noopener" aria-label=${'Code for ' + p.title + ' on GitHub (opens in a new tab)'}>Code<${IconArrow}/></a>` : null}
+        </div>` : null}
       <h3 id=${bodyId + '-t'}>${p.title}</h3>
       <p className="blurb">${p.blurb}</p>
       <dl className="metrics">
@@ -175,16 +188,17 @@ function Project({ p, Diagram }) {
       </dl>
       <${Tags} items=${p.tags}/>
       <button type="button" className="expand" aria-expanded=${open} aria-controls=${bodyId} onClick=${() => setOpen(!open)}>
-        ${open ? 'Hide details' : 'View details and architecture'}<${IconChevron}/>
+        ${open ? 'Hide details' : Diagram ? 'View details and architecture' : 'View details'}<${IconChevron}/>
       </button>
       <div className="project-more" id=${bodyId} hidden=${!open}>
         <ul className="points">${p.points.map((t, i) => html`<${Rich} key=${i} as="li" t=${t}/>`)}</ul>
+        ${Diagram ? html`
         <figure className="diagram">
           <div className="diagram-scroll" tabIndex="0" role="region" aria-label=${p.title + ' architecture diagram, scrolls sideways on small screens'}>
             <${Diagram}/>
           </div>
           <figcaption>${p.caption}</figcaption>
-        </figure>
+        </figure>` : null}
       </div>
     </article>`;
 }
@@ -192,7 +206,7 @@ function Project({ p, Diagram }) {
 export function Projects() {
   const D = { fl: FlDiagram, face: FaceDiagram };
   return html`
-    <${Section} id="projects" title="Projects" dek="Distributed systems, applied to ML.">
+    <${Section} id="projects" title="Projects" dek="Retrieval, agents, and distributed systems, applied to ML.">
       <div className="grid g-proj">
         ${PROJECTS.map((p) => html`<${Project} key=${p.id} p=${p} Diagram=${D[p.id]}/>`)}
       </div>
