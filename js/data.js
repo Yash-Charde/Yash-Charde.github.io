@@ -16,6 +16,13 @@ export const SITE = {
   photo: 'assets/photo.jpg',
 };
 
+/* Roles typed (and backspaced) in turn under the hero, after "// ". */
+export const ROLES = [
+  'full-stack developer',
+  'cloud and DevOps engineer',
+  'front-end developer',
+];
+
 /* The scrolling banner. Add or remove phrases freely. */
 export const TICKER = [
   "Master's student",

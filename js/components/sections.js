@@ -1,5 +1,5 @@
 import { html, useState, useEffect, useRef } from '../react.js';
-import { SITE, STATS, ABOUT, EDUCATION, ORGS, TEACHING, EXPERIENCE, AWARDS, PROJECTS, PAPER, SKILLS } from '../data.js';
+import { SITE, ROLES, STATS, ABOUT, EDUCATION, ORGS, TEACHING, EXPERIENCE, AWARDS, PROJECTS, PAPER, SKILLS } from '../data.js';
 import { FlDiagram, FaceDiagram } from './diagrams.js';
 import { Lab } from './lab.js';
 import { IconArrow, IconChevron, goTo } from './chrome.js';
@@ -22,30 +22,42 @@ function Section({ id, title, dek, children }) {
 }
 
 /* ---------- Typed tagline ----------
-   Types itself out on the first load of a browser session. Screen readers get
-   the full line at once; reduced-motion visitors see it already typed. The
-   full text is laid out invisibly underneath, so nothing shifts while typing. */
-function Typewriter({ text, className }) {
-  const skip = (() => {
-    try {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
-      return sessionStorage.getItem('typed') === '1';
-    } catch (e) { return false; }
+   Types each role, pauses, backspaces, then types the next, on a loop.
+   The prefix ("// ") stays put. Screen readers get every role at once;
+   reduced-motion visitors see the first role, still. The longest role is
+   laid out invisibly underneath so nothing shifts while typing. */
+function Typewriter({ prefix = '', phrases, className }) {
+  const reduce = (() => {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
   })();
-  const [n, setN] = useState(skip ? text.length : 0);
-  const done = n >= text.length;
+  const [i, setI] = useState(0);
+  const [n, setN] = useState(reduce ? phrases[0].length : 0);
+  const [deleting, setDeleting] = useState(false);
+  const word = phrases[i];
+  const pausing = !deleting && n === word.length;
+
   useEffect(() => {
-    if (done) { try { sessionStorage.setItem('typed', '1'); } catch (e) {} return; }
-    const ch = text[n];
-    const delay = n === 0 ? 450 : ch === ',' || ch === '&' ? 180 : 28 + Math.random() * 40;
-    const t = setTimeout(() => setN(n + 1), delay);
+    if (reduce) return;
+    let delay;
+    if (!deleting && n < word.length) delay = n === 0 ? 350 : 45 + Math.random() * 45;
+    else if (!deleting) delay = 1700;            // hold the full word
+    else if (n > 0) delay = 26;                  // backspace
+    else delay = 300;                            // brief gap before next word
+    const t = setTimeout(() => {
+      if (!deleting && n < word.length) setN(n + 1);
+      else if (!deleting) setDeleting(true);
+      else if (n > 0) setN(n - 1);
+      else { setDeleting(false); setI((i + 1) % phrases.length); }
+    }, delay);
     return () => clearTimeout(t);
-  }, [n, done]);
+  }, [i, n, deleting]);
+
+  const longest = phrases.reduce((a, b) => (b.length > a.length ? b : a), '');
   return html`
-    <p className=${className + ' typewriter' + (done ? ' is-done' : '')}>
-      <span className="sr-only">${text}</span>
-      <span className="tw-ghost" aria-hidden="true">${text}</span>
-      <span className="tw-live" aria-hidden="true">${text.slice(0, n)}<span className="tw-caret"></span></span>
+    <p className=${className + ' typewriter' + (pausing ? ' is-paused' : '')}>
+      <span className="sr-only">${prefix + phrases.join(', ')}</span>
+      <span className="tw-ghost" aria-hidden="true">${prefix + longest}</span>
+      <span className="tw-live" aria-hidden="true">${prefix}${word.slice(0, n)}<span className="tw-caret"></span></span>
     </p>`;
 }
 
@@ -68,7 +80,7 @@ export function Hero() {
     <section className="hero" id="home" aria-labelledby="home-title">
       <div className="wrap hero-grid">
         <div className="hero-copy">
-          <${Typewriter} className="hero-role" text="// full-stack development, distributed systems, cloud & DevOps"/>
+          <${Typewriter} className="hero-role" prefix="// " phrases=${ROLES}/>
           <h1 id="home-title">${SITE.name}</h1>
           <p className="lede">Software engineer with <b>~4 years</b> building production backend systems and full-stack features, now pursuing an <b>M.S. in Computer Science at Arizona State University</b> (4.00 GPA). At ADP I architected an event-driven platform that fans business events out to security tools over REST, IBM MQ, and Kafka, and saved <b>$180K a year</b> by moving 48,000+ clients to Local Delivery. Now I build AI/ML and LLM systems, from multimodal chart retrieval and GraphRAG agents to elastic inference on AWS, and co-authored an ICML 2026 workshop paper on latent reasoning in LLMs.</p>
           <div className="cta-row">
