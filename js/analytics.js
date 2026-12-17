@@ -28,7 +28,14 @@ export function initAnalytics() {
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
   window.gtag('js', new Date());
-  window.gtag('config', SITE.googleAnalytics);
+  // ?debug shows this browser's events live in Google Analytics → Admin → DebugView.
+  let debug = false;
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.has('debug')) sessionStorage.setItem('ga-debug', '1');
+    debug = sessionStorage.getItem('ga-debug') === '1';
+  } catch (e) {}
+  window.gtag('config', SITE.googleAnalytics, debug ? { debug_mode: true } : {});
   trackClicks();
   trackSections();
 }
