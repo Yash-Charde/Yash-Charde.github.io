@@ -56,7 +56,7 @@ export const FlDiagram = () => html`
 
   <text className="dg-num" x="20" y="266">97.69%</text>
   <text className="dg-label" x="128" y="266">cloud accuracy</text>
-  <text className="dg-num" x="20" y="300">97.39%</text>
+  <text className="dg-num" x="20" y="300">97.79%</text>
   <text className="dg-label" x="128" y="300">edge accuracy</text>
 </svg>
 `;

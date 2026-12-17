@@ -200,11 +200,11 @@ export const PROJECTS = [
     title: 'Federated Learning System on AWS Cloud and Edge',
     dates: 'Mar 2026 – Apr 2026',
     blurb: 'Event-driven federated training of LeNet-5 on MNIST across 10 EC2 workers, then moved to the edge with AWS IoT Greengrass and MQTT.',
-    metrics: [{ v: '97.69%', l: 'cloud accuracy' }, { v: '97.39%', l: 'edge accuracy' }],
+    metrics: [{ v: '97.69%', l: 'cloud accuracy' }, { v: '97.79%', l: 'edge accuracy' }],
     points: [
       'Architected an end-to-end federated learning pipeline across <b>10 EC2 workers</b>, each training a <b>LeNet-5 CNN</b> (PyTorch) on its own MNIST partition for 5 epochs per round. Every upload to S3 triggers a <b>Lambda aggregator</b> that, once all 10 local models are in, runs FedAvg, evaluates the new global model with a NumPy-only LeNet-5 forward pass, and writes it with per-round metrics, reaching <b>97.69% accuracy</b> over 5 rounds.',
       'Made the aggregator safe to re-trigger: it skips any round that already has metrics, so duplicate S3 events never re-aggregate, and it caches the test set across warm Lambda invocations.',
-      'Moved the workers to the edge by running <b>AWS IoT Greengrass Core</b> on each instance to emulate edge devices, packaging training as a custom Greengrass component that subscribes to an <b>MQTT</b> next-round topic over Greengrass IPC. Worker 0 publishes the next-round message once the new global model lands, keeping all 10 workers in lockstep at <b>97.39% accuracy</b>.',
+      'Moved the workers to the edge by running <b>AWS IoT Greengrass Core</b> on each instance to emulate edge devices, packaging training as a custom Greengrass component that subscribes to an <b>MQTT</b> next-round topic over Greengrass IPC. Worker 0 publishes the next-round message once the new global model lands, keeping all 10 workers in lockstep at <b>97.79% accuracy</b>.',
     ],
     caption: 'Simplified architecture. Workers train on their own data partitions and Lambda aggregates once all 10 local models land in S3. In the cloud version, workers pick up each new global model from S3; in the edge version, each worker runs as a Greengrass component and worker 0 publishes an MQTT message to start every round.',
     tags: ['AWS EC2', 'Lambda', 'S3', 'IoT Greengrass', 'MQTT', 'PyTorch', 'Federated Learning'],
