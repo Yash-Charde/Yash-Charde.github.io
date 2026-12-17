@@ -31,7 +31,7 @@ const TOPICS = [
     id: 'who',
     words: ['who', 'yourself', 'introduce', 'summary', 'overview', 'background', 'bio', 'about', 'intro'],
     answer: () => ({
-      text: `${SITE.name} is a software engineer working across full-stack development, distributed systems, and AI/ML. He has 3.8+ years of industry experience at ADP, and is now doing an M.S. in Computer Science at Arizona State University (4.00 GPA).`,
+      text: `${SITE.name} is a software engineer working across full-stack development, distributed systems, and AI/ML. He has ~4 years of industry experience at ADP, and is now doing an M.S. in Computer Science at Arizona State University (4.00 GPA).`,
       go: [go('about', 'Read more')],
     }),
   },

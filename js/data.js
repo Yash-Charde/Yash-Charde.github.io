@@ -40,7 +40,7 @@ export const SECTIONS = [
 ];
 
 export const STATS = [
-  { v: '3.8+', l: 'years experience' },
+  { v: '~4', l: 'years experience' },
   { v: '4.00', l: 'MS GPA' },
   { v: '$180K', l: 'saved per year' },
   { v: '48K+', l: 'clients migrated' },
@@ -163,8 +163,9 @@ export const EXPERIENCE = [
 ];
 
 export const AWARDS = [
-  { t: 'Team of the Quarter', d: 'For leading the Billing and Invoices initiative at ADP.' },
-  { t: '“Win as One” award', d: 'For contributions to the Year-End Health Tracker initiative at ADP.' },
+  { t: 'Team of the Quarter', d: 'For Year-End Processing at ADP, including the Year-End Health Tracker.' },
+  { t: '“Win as One” award', d: 'For Year-End Processing at ADP, including the Year-End Health Tracker.' },
+  { t: 'Leadership recognition', d: 'For the RUN Ahead Billing go-live at ADP.' },
 ];
 
 export const PROJECTS = [

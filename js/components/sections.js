@@ -70,7 +70,7 @@ export function Hero() {
         <div className="hero-copy">
           <${Typewriter} className="hero-role" text="// full-stack development, distributed systems, cloud & DevOps"/>
           <h1 id="home-title">${SITE.name}</h1>
-          <p className="lede">Software engineer with <b>3.8+ years</b> building production backend systems and full-stack features, now pursuing an <b>M.S. in Computer Science at Arizona State University</b> (4.00 GPA). At ADP I architected an event-driven platform that fans business events out to security tools over REST, IBM MQ, and Kafka, and saved <b>$180K a year</b> by moving 48,000+ clients to Local Delivery. Now I build AI/ML and LLM systems, from multimodal chart retrieval and GraphRAG agents to elastic inference on AWS, and co-authored an ICML 2026 workshop paper on latent reasoning in LLMs.</p>
+          <p className="lede">Software engineer with <b>~4 years</b> building production backend systems and full-stack features, now pursuing an <b>M.S. in Computer Science at Arizona State University</b> (4.00 GPA). At ADP I architected an event-driven platform that fans business events out to security tools over REST, IBM MQ, and Kafka, and saved <b>$180K a year</b> by moving 48,000+ clients to Local Delivery. Now I build AI/ML and LLM systems, from multimodal chart retrieval and GraphRAG agents to elastic inference on AWS, and co-authored an ICML 2026 workshop paper on latent reasoning in LLMs.</p>
           <div className="cta-row">
             <a className="btn btn-primary" href="#projects" onClick=${(e) => { e.preventDefault(); goTo('projects'); }}>See the work</a>
             <a className="btn btn-ghost" href="#contact" onClick=${(e) => { e.preventDefault(); goTo('contact'); }}>Get in touch</a>
