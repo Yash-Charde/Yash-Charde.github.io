@@ -62,52 +62,44 @@ function Typewriter({ prefix = '', phrases, className }) {
 }
 
 /* ---------- Hero with photo ---------- */
-/* YC monogram (same shape as the favicon), coloured by CSS. */
-const YC_PATH = 'M58.5 0.3 L54.3 0.0 L48.2 0.2 L43.8 0.9 L38.7 2.3 L34.5 3.9 L30.3 5.9 L25.4 8.8 L21.5 11.8 L18.9 14.0 L14.6 18.5 L11.8 21.9 L9.6 25.3 L7.0 30.1 L5.0 34.7 L3.6 39.2 L2.4 44.5 L2.0 48.9 L2.0 54.6 L2.3 58.0 L3.3 63.1 L4.5 66.8 L6.4 71.5 L8.7 75.7 L10.9 79.0 L14.2 83.1 L18.2 87.2 L22.0 90.5 L25.1 92.6 L27.9 94.3 L31.5 96.1 L35.5 97.7 L40.5 99.1 L42.9 99.5 L47.2 100.0 L53.4 100.0 L58.9 99.3 L63.8 98.2 L67.2 97.1 L72.4 94.8 L74.7 93.5 L78.3 91.3 L81.7 88.7 L84.7 86.1 L87.8 82.8 L93.0 76.2 L96.2 71.6 L98.0 68.5 L85.6 68.5 L82.8 72.4 L78.7 77.2 L74.5 81.1 L70.3 84.1 L65.6 86.6 L60.2 88.7 L55.9 89.6 L51.4 89.9 L46.7 89.7 L41.1 88.6 L36.7 87.0 L31.9 84.4 L28.0 81.7 L24.0 77.9 L20.7 74.2 L17.0 68.7 L15.0 64.4 L14.0 61.4 L13.1 57.4 L12.6 53.5 L12.6 49.0 L13.2 44.5 L14.2 40.3 L16.0 35.4 L18.7 30.2 L20.8 27.3 L22.5 25.4 L44.9 56.3 L44.8 77.3 L56.5 77.3 L56.5 55.9 L85.3 19.9 L70.7 19.9 L52.9 42.4 L50.8 44.8 L31.7 18.7 L30.9 17.4 L31.0 17.2 L35.4 14.3 L40.4 12.0 L44.6 10.8 L50.0 10.0 L54.5 10.0 L60.8 10.9 L63.8 11.8 L68.0 13.6 L84.0 13.4 L81.4 10.6 L78.8 8.5 L76.8 7.1 L72.8 4.8 L69.3 3.2 L65.4 1.8 L61.9 0.9Z';
-const YcMark = () => html`<svg className="yc-mark" viewBox="0 0 100 100" aria-hidden="true"><path d=${YC_PATH}/></svg>`;
-
-/* Desktop: the portrait as an ID card. Hover (or click / Enter) flips it to
-   a QR code that opens this site on a phone. */
-function IdCard() {
-  const [flipped, setFlipped] = useState(false);
-  return html`
-    <div className="id-wrap">
-      <button type="button" className=${'id-card' + (flipped ? ' is-flipped' : '')} aria-pressed=${flipped}
-        aria-label=${flipped ? 'ID card showing a QR code for this website. Press to flip back.' : 'ID card of Yash Ravindra Charde. Press to flip and show a QR code for this website.'}
-        onClick=${() => setFlipped(!flipped)} onMouseLeave=${() => setFlipped(false)}>
-        <span className="id-clip" aria-hidden="true"></span>
-        <span className="id-inner">
-          <span className="id-face id-front" aria-hidden=${flipped}>
-            <span className="id-top"><${YcMark}/><span className="id-site">yash-charde.github.io</span></span>
-            <span className="id-photo"><img src=${SITE.photo} alt="" width="480" height="600"/></span>
-            <span className="id-name">${SITE.name}</span>
-            <span className="id-role">Software Engineer</span>
-            <span className="id-org">M.S. Computer Science, Arizona State University</span>
-            <span className="id-foot"><span className="pulse" aria-hidden="true"></span>${SITE.location}, open to roles</span>
-            <span className="id-hint">Hover to flip</span>
-          </span>
-          <span className="id-face id-back" aria-hidden=${!flipped}>
-            <span className="id-top"><${YcMark}/><span className="id-site">Scan me</span></span>
-            <span className="id-qr"><img src="assets/qr-site.svg" alt="QR code linking to yash-charde.github.io" width="200" height="200"/></span>
-            <span className="id-scan">Scan to open on your phone</span>
-            <span className="id-url">yash-charde.github.io</span>
-            <span className="id-hint">Move away to flip back</span>
-          </span>
-        </span>
-      </button>
-    </div>`;
+/* Desktop (wide screens with a mouse): the portrait flips on hover, click or
+   Enter to show a QR code that opens this site on a phone. */
+const FLIP_MQ = '(min-width: 1001px)';
+function useFlipCard() {
+  const get = () => typeof matchMedia === 'function' && matchMedia(FLIP_MQ).matches;
+  const [on, setOn] = useState(get);
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const mq = matchMedia(FLIP_MQ), f = () => setOn(mq.matches);
+    mq.addEventListener('change', f); return () => mq.removeEventListener('change', f);
+  }, []);
+  return on;
 }
 
 function Photo() {
   const [failed, setFailed] = useState(false);
+  const [flipped, setFlipped] = useState(false);
+  const desktop = useFlipCard();
+  const portrait = failed
+    ? html`<div className="photo-fallback" aria-hidden="true"><span>YC</span></div>`
+    : html`<img src=${SITE.photo} alt=${desktop ? '' : 'Portrait of Yash Ravindra Charde'} width="480" height="600" onError=${() => setFailed(true)}/>`;
+  const caption = html`<figcaption><span className="pulse" aria-hidden="true"></span>${SITE.location}, open to roles</figcaption>`;
+  if (!desktop) return html`<figure className="photo-card"><div className="photo-frame">${portrait}</div>${caption}</figure>`;
   return html`
     <figure className="photo-card">
-      <div className="photo-frame">
-        ${failed
-          ? html`<div className="photo-fallback" aria-hidden="true"><span>YC</span></div>`
-          : html`<img src=${SITE.photo} alt="Portrait of Yash Ravindra Charde" width="480" height="600" onError=${() => setFailed(true)}/>`}
-      </div>
-      <figcaption><span className="pulse" aria-hidden="true"></span>${SITE.location}, open to roles</figcaption>
+      <button type="button" className=${'photo-flip' + (flipped ? ' is-flipped' : '')} aria-pressed=${flipped}
+        aria-label=${flipped ? 'QR code that opens this website on a phone. Press to show the portrait again.' : 'Portrait of Yash Ravindra Charde. Press to flip and show a QR code that opens this website on a phone.'}
+        onClick=${() => setFlipped(!flipped)} onMouseLeave=${() => setFlipped(false)}>
+        <span className="photo-inner">
+          <span className="photo-frame photo-front">${portrait}</span>
+          <span className="photo-frame photo-back">
+            <img className="qr" src="assets/qr-site.svg" alt="" width="250" height="250"/>
+            <span className="qr-scan">Scan to open on your phone</span>
+            <span className="qr-url">yash-charde.github.io</span>
+          </span>
+        </span>
+      </button>
+      ${caption}
     </figure>`;
 }
 
@@ -127,7 +119,6 @@ export function Hero() {
           ${/* Hero event-bus diagram intentionally removed from the React build; see git history (index.html, commit b59251d) if you want it back. */ null}
         </div>
         <${Photo}/>
-        <${IdCard}/>
       </div>
       <div className="wrap">
         <dl className="stats">
