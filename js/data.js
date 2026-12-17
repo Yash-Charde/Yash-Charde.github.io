@@ -198,6 +198,7 @@ export const PROJECTS = [
   {
     id: 'fl',
     title: 'Federated Learning System on AWS Cloud and Edge',
+    dates: 'Mar 2026 – Apr 2026',
     blurb: 'Event-driven federated training across 10 EC2 workers and AWS IoT Greengrass edge devices.',
     metrics: [{ v: '97.69%', l: 'cloud accuracy' }, { v: '97.39%', l: 'edge accuracy' }],
     points: [

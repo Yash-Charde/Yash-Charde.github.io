@@ -1,4 +1,4 @@
-import { html, useState, useEffect } from '../react.js';
+import { html, useState, useEffect, useRef } from '../react.js';
 import { SITE, STATS, ABOUT, EDUCATION, ORGS, TEACHING, EXPERIENCE, AWARDS, PROJECTS, PAPER, SKILLS } from '../data.js';
 import { FlDiagram, FaceDiagram } from './diagrams.js';
 import { Lab } from './lab.js';
@@ -171,11 +171,59 @@ export function Experience() {
 }
 
 /* ---------- Projects (expandable cards) ---------- */
+/* Project details open in a modal dialog on top of the page. The native
+   <dialog> traps focus, closes on Esc, and returns focus to the button. */
+function ProjectDialog({ p, Diagram, open, onClose }) {
+  const dlg = useRef(null);
+  useEffect(() => {
+    const d = dlg.current;
+    if (!d) return;
+    if (open && !d.open) { d.showModal(); document.documentElement.classList.add('modal-open'); }
+    if (!open && d.open) d.close();
+  }, [open]);
+  const id = 'pd-' + p.id;
+  return html`
+    <dialog ref=${dlg} className="proj-dialog" aria-labelledby=${id + '-t'}
+      onClose=${() => { document.documentElement.classList.remove('modal-open'); onClose(); }}
+      onClick=${(e) => { if (e.target === dlg.current) onClose(); }}>
+      <div className="pd-inner">
+        <header className="pd-head">
+          <div>
+            ${p.dates ? html`<span className="chip">${p.dates}</span>` : null}
+            <h3 id=${id + '-t'}>${p.title}</h3>
+          </div>
+          <button type="button" className="icon-btn" onClick=${onClose} aria-label="Close project details">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </header>
+        <div className="pd-body">
+          <p className="blurb">${p.blurb}</p>
+          <dl className="metrics">
+            ${p.metrics.map((m) => html`<div key=${m.l}><dt>${m.l}</dt><dd>${m.v}</dd></div>`)}
+          </dl>
+          <ul className="points">${p.points.map((t, i) => html`<${Rich} key=${i} as="li" t=${t}/>`)}</ul>
+          ${Diagram ? html`
+          <figure className="diagram">
+            <div className="diagram-scroll" tabIndex="0" role="region" aria-label=${p.title + ' architecture diagram, scrolls sideways on small screens'}>
+              <${Diagram}/>
+            </div>
+            <figcaption>${p.caption}</figcaption>
+          </figure>` : null}
+          <${Tags} items=${p.tags}/>
+        </div>
+        ${p.code ? html`
+        <footer className="pd-foot">
+          <a className="btn btn-primary" href=${p.code} target="_blank" rel="noopener">View code on GitHub<${IconArrow}/></a>
+        </footer>` : null}
+      </div>
+    </dialog>`;
+}
+
 function Project({ p, Diagram }) {
   const [open, setOpen] = useState(false);
   const bodyId = 'proj-' + p.id;
   return html`
-    <article className=${'card project' + (open ? ' is-open' : '')} aria-labelledby=${bodyId + '-t'}>
+    <article className="card project" aria-labelledby=${bodyId + '-t'}>
       ${p.dates || p.code ? html`
         <div className="proj-top">
           ${p.dates ? html`<span className="chip">${p.dates}</span>` : html`<span></span>`}
@@ -187,19 +235,10 @@ function Project({ p, Diagram }) {
         ${p.metrics.map((m) => html`<div key=${m.l}><dt>${m.l}</dt><dd>${m.v}</dd></div>`)}
       </dl>
       <${Tags} items=${p.tags}/>
-      <button type="button" className="expand" aria-expanded=${open} aria-controls=${bodyId} onClick=${() => setOpen(!open)}>
-        ${open ? 'Hide details' : Diagram ? 'View details and architecture' : 'View details'}<${IconChevron}/>
+      <button type="button" className="expand" aria-haspopup="dialog" onClick=${() => setOpen(true)}>
+        ${Diagram ? 'View details and architecture' : 'View details'}<${IconArrow}/>
       </button>
-      <div className="project-more" id=${bodyId} hidden=${!open}>
-        <ul className="points">${p.points.map((t, i) => html`<${Rich} key=${i} as="li" t=${t}/>`)}</ul>
-        ${Diagram ? html`
-        <figure className="diagram">
-          <div className="diagram-scroll" tabIndex="0" role="region" aria-label=${p.title + ' architecture diagram, scrolls sideways on small screens'}>
-            <${Diagram}/>
-          </div>
-          <figcaption>${p.caption}</figcaption>
-        </figure>` : null}
-      </div>
+      <${ProjectDialog} p=${p} Diagram=${Diagram} open=${open} onClose=${() => setOpen(false)}/>
     </article>`;
 }
 
