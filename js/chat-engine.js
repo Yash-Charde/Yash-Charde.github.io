@@ -21,6 +21,43 @@ const go = (id, label) => ({ id, label });
 
 const skillNames = SKILLS.flatMap((g) => g.items.map(([n]) => n));
 
+/* Skill views offered when someone asks about skills. Names must match
+   js/data.js SKILLS; anything not found there is skipped automatically. */
+const SKILL_VIEWS = [
+  { id: 'frontend', label: 'Frontend', re: /\bfront ?-?end\b|\bui\b|\bweb ui\b/,
+    items: ['React.js', 'Angular', 'TypeScript', 'JavaScript (ES6+)', 'HTML / CSS', 'Tailwind CSS', 'D3.js', 'Cypress', 'Figma'] },
+  { id: 'backend', label: 'Backend', re: /\bback ?-?end\b|\bserver ?side\b|\bapis?\b/,
+    items: ['Node.js', 'Express.js', 'ASP.NET Core', 'ASP.NET Web API', 'Python', 'Java', 'C#', 'SQL (MySQL, PostgreSQL)', 'PL/SQL', 'Microservices', 'RESTful APIs', 'MVC', 'Kafka', 'IBM MQ', 'Event-Driven Architecture'] },
+  { id: 'cloud', label: 'Cloud & DevOps', re: /\bcloud\b|\bdevops\b|\binfra(structure)?\b|\baws\b/,
+    items: ['AWS (EC2, S3, Lambda, SQS, DynamoDB, API Gateway, IAM, VPC)', 'Docker', 'Kubernetes', 'Jenkins', 'CI/CD', 'Git / GitHub / Bitbucket', 'Linux / Ubuntu', 'Splunk', 'SLURM'] },
+  { id: 'aiml', label: 'AI/ML', re: /\bai\b|\bml\b|ai\/ml|machine learning|deep learning|\bllms?\b/,
+    items: ['PyTorch', 'TensorFlow', 'Hugging Face', 'vLLM', 'FAISS', 'Scikit-learn', 'OpenCV', 'Pandas / NumPy', 'Claude API', 'Claude Code', 'Codex', 'GitHub Copilot'] },
+];
+const SKILL_OPTIONS = [
+  ...SKILL_VIEWS.map((v) => ({ label: v.label, send: v.label + ' skills' })),
+  { label: 'All skills', send: 'All skills' },
+];
+const skillMenu = (lead) => ({
+  text: lead || 'Which skills would you like to see?',
+  options: SKILL_OPTIONS,
+});
+function skillView(id) {
+  if (id === 'all') {
+    return {
+      text: 'All of Yash\'s skills. ' + SKILLS.map((g) => `${g.g}: ${list(g.items.map((i) => i[0]))}.`).join(' '),
+      go: [go('skills', 'Open the Skills section')],
+      options: SKILL_OPTIONS.filter((o) => o.label !== 'All skills'),
+    };
+  }
+  const v = SKILL_VIEWS.find((x) => x.id === id);
+  const have = v.items.filter((n) => skillNames.includes(n));
+  return {
+    text: `${v.label} skills: ${list(have)}.`,
+    go: [go('skills', 'Open the Skills section')],
+    options: SKILL_OPTIONS.filter((o) => o.label !== v.label),
+  };
+}
+
 const TOPICS = [
   {
     id: 'greet',
@@ -114,10 +151,7 @@ const TOPICS = [
   {
     id: 'skills',
     words: ['skill', 'skills', 'tech', 'technologies', 'stack', 'language', 'languages', 'framework', 'frameworks', 'tools', 'proficient', 'strong'],
-    answer: () => ({
-      text: SKILLS.map((g) => `${g.g}: ${list(g.items.filter((i) => i[1]).map((i) => i[0]).concat(g.items.filter((i) => !i[1]).slice(0, 3).map((i) => i[0])))}`).join('. ') + '. The Skills section has the full list.',
-      go: [go('skills', 'See all skills')],
-    }),
+    answer: () => skillMenu(),
   },
   {
     id: 'research',
@@ -189,6 +223,14 @@ export function reply(input) {
   const tokens = q.split(/\s+/).filter((t) => t && !STOP.has(t));
   if (!tokens.length) return { text: 'Ask me about experience, projects, skills, research, education, or how to get in touch.' };
 
+  // Skills: offer a menu, or answer one view (frontend, backend, cloud, AI/ML, all).
+  const skillish = /\bskills?\b|\bstack\b|\btech\b|technolog|\btools?\b|\bproficien|\bexpertise\b/.test(q);
+  const view = SKILL_VIEWS.find((v) => v.re.test(q));
+  if (skillish && /\ball\b|full list|every|complete/.test(q)) return skillView('all');
+  if (skillish && view) return skillView(view.id);
+  if (view && view.id !== 'cloud' && /\b(use|uses|using|know|knows|work with|good at|familiar)\b/.test(q)) return skillView(view.id);
+  if (skillish && tokens.length <= 4 && !/\bknow\b|\buse\b|familiar|experience with/.test(q)) return skillMenu();
+
   // A tool or language the visitor names: answer from the skills list.
   const esc = (x) => x.replace(/[.+()/#]/g, '\\$&');
   const hit = tokens.length <= 6 && skillNames.find((n) => {
@@ -216,16 +258,17 @@ export function reply(input) {
       go: [go('skills', 'See all skills')],
     };
   }
-  const ask = q.match(/(?:know|use|using|familiar with|experience (?:with|in)|worked with|work with|proficient in) ([a-z0-9.+#/-]{2,})/);
+  const ask = q.match(/(?:know|use|using|familiar with|experience (?:with|in)|worked with|work with|proficient in) (?!for\b|in\b|with\b|the\b|a\b)([a-z0-9.+#/-]{2,})/);
   if (ask && !hit && bestScore < 3) {
     const term = ask[1].replace(/\?$/, '');
+    const shown = (input.match(new RegExp(term.replace(/[.+#/-]/g, '\\$&'), 'i')) || [term])[0];
     for (const e of EXPERIENCE.concat(PROJECTS)) {
       const found = e.points.map(strip).find((p) => p.toLowerCase().includes(term)) ||
         ((e.tags || []).some((t) => t.toLowerCase().includes(term)) ? strip(e.points[0]) : null);
-      if (found) return { text: `Yes, ${ask[1]} comes up in his ${e.role ? 'work at ADP' : 'projects'}: ${found}`, go: [go(e.role ? 'experience' : 'projects', e.role ? 'See experience' : 'See projects')] };
+      if (found) return { text: `Yes, ${shown} comes up in his ${e.role ? 'work at ADP' : 'projects'}: ${found}`, go: [go(e.role ? 'experience' : 'projects', e.role ? 'See experience' : 'See projects')] };
     }
     return {
-      text: `I don't see ${ask[1]} listed in Yash's skills. The Skills section has the full list, or you can email him at ${SITE.email}.`,
+      text: `I don't see ${shown} listed in Yash's skills. The Skills section has the full list, or you can email him at ${SITE.email}.`,
       go: [go('skills', 'See all skills')],
     };
   }

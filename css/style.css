@@ -702,6 +702,9 @@ button{font:inherit;color:inherit;}
 .msg.typing span{width:6px;height:6px;border-radius:50%;background:var(--text-faint);animation:blink 1s infinite;}
 .msg.typing span:nth-child(2){animation-delay:.15s;}.msg.typing span:nth-child(3){animation-delay:.3s;}
 @keyframes blink{50%{opacity:.25;}}
+.msg-options{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.msg-options button{padding:7px 12px;border:1px solid var(--amber);border-radius:999px;background:var(--amber-wash);color:var(--amber-ink);cursor:pointer;font:500 .76rem/1.2 var(--font-mono);}
+.msg-options button:hover{background:var(--amber);color:#14100a;}
 .chat-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px;}
 .chat-chips button{padding:7px 11px;border:1px solid var(--line-strong);border-radius:999px;background:transparent;cursor:pointer;font:400 .76rem/1.2 var(--font-mono);color:var(--text-dim);}
 .chat-chips button:hover{border-color:var(--teal);color:var(--text);}

@@ -133,6 +133,9 @@ export function Chat({ open, setOpen }) {
                     ? html`<a key=${a.label} className="chip-link" href=${a.href} target=${a.href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener">${a.label}</a>`
                     : html`<a key=${a.label} className="chip-link" href=${'#' + a.id} onClick=${(e) => onAction(a, e)}>${a.label}</a>`)}
                 </div>` : null}
+                ${m.options && i === msgs.length - 1 && !typing ? html`<div className="msg-options" role="group" aria-label="Choose one">
+                  ${m.options.map((o) => html`<button key=${o.label} type="button" onClick=${() => send(o.send)}>${o.label}</button>`)}
+                </div>` : null}
               </div>`)}
             ${typing ? html`<div className="msg bot typing" aria-label="Assistant is typing"><span></span><span></span><span></span></div>` : null}
             <div ref=${logEnd}></div>
