@@ -78,6 +78,21 @@ export function Ticker() {
 /* ---------- Header ---------- */
 export function Header({ active, theme, onTheme, onPalette }) {
   const linksRef = useRef(null);
+  const [menu, setMenu] = useState(false);
+  const menuBtn = useRef(null);
+  const menuRef = useRef(null);
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e) => { if (e.key === 'Escape') { setMenu(false); menuBtn.current && menuBtn.current.focus(); } };
+    const onDown = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target) && !menuBtn.current.contains(e.target)) setMenu(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    const first = menuRef.current && menuRef.current.querySelector('a');
+    if (first) first.focus();
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown); };
+  }, [menu]);
   const kbd = /Mac|iPhone|iPad/.test(navigator.platform) ? 'Cmd K' : 'Ctrl K';
   // keep the active link in view when the link row scrolls (mobile)
   useEffect(() => {
@@ -103,6 +118,12 @@ export function Header({ active, theme, onTheme, onPalette }) {
             </li>`)}
         </ul>
         <div className="nav-tools">
+          <button type="button" className="icon-btn menu-btn" ref=${menuBtn} onClick=${() => setMenu(!menu)}
+            aria-expanded=${menu} aria-controls="mobileMenu" aria-label=${menu ? 'Close menu' : 'Open menu'}>
+            ${menu
+              ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`
+              : html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`}
+          </button>
           <button type="button" className="tool-btn" onClick=${onPalette} aria-haspopup="dialog" aria-label="Open command palette">
             <${IconSearch}/><span className="tool-label">Search</span><kbd>${kbd}</kbd>
           </button>
@@ -112,6 +133,16 @@ export function Header({ active, theme, onTheme, onPalette }) {
           </button>
         </div>
       </nav>
+      ${menu ? html`
+        <nav className="mobile-menu" id="mobileMenu" ref=${menuRef} aria-label="Sections">
+          <ul>
+            ${SECTIONS.map((s) => html`
+              <li key=${s.id}>
+                <a href=${'#' + s.id} aria-current=${active === s.id ? 'true' : undefined}
+                   onClick=${(e) => { e.preventDefault(); setMenu(false); goTo(s.id); }}>${s.label}</a>
+              </li>`)}
+          </ul>
+        </nav>` : null}
     </header>`;
 }
 

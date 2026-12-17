@@ -197,6 +197,20 @@ button{font:inherit;color:inherit;}
 .icon-btn{width:36px;height:36px;justify-content:center;}
 .tool-btn:hover,.icon-btn:hover{border-color:var(--teal);color:var(--text);}
 .tool-btn svg,.icon-btn svg{width:16px;height:16px;}
+.menu-btn{display:none;}
+.mobile-menu{
+  position:absolute;left:0;right:0;top:100%;
+  background:var(--bg-alt);border-bottom:1px solid var(--line-strong);
+  box-shadow:0 16px 32px rgba(0,0,0,.35);animation:rise .18s ease both;
+}
+.mobile-menu ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:12px var(--gutter) 16px;}
+.mobile-menu a{
+  display:block;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+  font:500 .9rem/1 var(--font-mono);color:var(--text);text-decoration:none;
+}
+.mobile-menu a:hover{border-color:var(--teal);}
+.mobile-menu a[aria-current="true"]{color:var(--amber-ink);background:var(--amber-wash);border-color:var(--amber);}
+@media (min-width:761px){.mobile-menu{display:none;}}
 .tool-btn kbd{padding:2px 6px;border:1px solid var(--line-strong);border-radius:5px;font:inherit;font-size:.68rem;color:var(--text-faint);}
 
 /* ---------- Layout ---------- */
@@ -682,9 +696,9 @@ button{font:inherit;color:inherit;}
   .tool-btn{width:36px;justify-content:center;padding:0;}
 }
 @media (max-width:760px){
-  .nav{gap:10px;}
-  .brand-name{display:none;}
-  .nav-links{justify-content:flex-start;}
+  .nav{gap:10px;justify-content:space-between;}
+  .nav-links{display:none;}
+  .menu-btn{display:inline-flex;order:3;}
 }
 @media (max-width:560px){
   :root{--gutter:16px;--section-pad:60px;--ticker-h:34px;}

@@ -6,14 +6,14 @@ import { SITE, STATS, TEACHING, EXPERIENCE, PROJECTS, PAPER, SKILLS, EDUCATION, 
 
 const strip = (s) => s.replace(/<[^>]+>/g, '');
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9+#./ ]+/g, ' ');
-const STOP = new Set('a an the is are was were do does did you your yours he his him she her i me my to of in on at for and or with about what which how can could would tell any have has had it its this that there be been being am as by from into just please'.split(' '));
+const STOP = new Set('yash yashs s charde ravindra a an the is are was were do does did you your yours he his him she her i me my to of in on at for and or with about what which how can could would tell any have has had it its this that there be been being am as by from into just please'.split(' '));
 
 export const SUGGESTIONS = [
-  'What did you do at ADP?',
-  'Tell me about your projects',
-  'What are your skills?',
-  'Are you open to work?',
-  'How can I contact you?',
+  'What did Yash do at ADP?',
+  'Tell me about his projects',
+  'What are his skills?',
+  'Is Yash open to work?',
+  'How can I contact Yash?',
 ];
 
 const list = (a) => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1];
@@ -38,16 +38,24 @@ const TOPICS = [
   {
     id: 'experience',
     words: ['experience', 'adp', 'work', 'job', 'career', 'role', 'employer', 'company', 'worked', 'professional', 'history', 'position'],
-    answer: () => ({
-      text: 'At ASU: ' + TEACHING.map((e) => `${e.role} (${e.dates})`).join('; ') + '. Before that, nearly four years at ADP in Hyderabad on the RUN payroll platform: ' +
-        EXPERIENCE.map((e) => `${e.role} (${e.dates}), ${e.headline.charAt(0).toLowerCase() + e.headline.slice(1)}`).join('; ') + '.',
-      go: [go('experience', 'See experience')],
-    }),
+    answer: (q) => {
+      const lc = (x) => x.charAt(0).toLowerCase() + x.slice(1);
+      const adp = 'Yash spent nearly four years at ADP in Hyderabad, building the RUN payroll platform: ' +
+        EXPERIENCE.map((e) => `${e.role} (${e.dates}), ${lc(e.headline)}`).join('; ') + '.';
+      const asu = 'At ASU, Yash works as ' + TEACHING.map((e) => `${e.role} (${e.dates})`).join('; ') + '.';
+      const askAdp = /\b(adp|payroll|run|hyderabad|industry)\b/.test(q);
+      const askAsu = /\b(asu|teach|teaching|fellow|grader|university)\b/.test(q);
+      let text;
+      if (askAdp && !askAsu) text = adp + ' Highlights: ' + strip(EXPERIENCE[0].points[0]) + ' ' + strip(EXPERIENCE[1].points[0]);
+      else if (askAsu && !askAdp) text = asu;
+      else text = adp + ' ' + asu;
+      return { text, go: [go('experience', 'See experience')] };
+    },
   },
   {
     id: 'teaching',
     words: ['teaching', 'teach', 'ta', 'fellow', 'grader', 'grading', 'neon', 'ulc', 'krr', 'scholars', 'learners', 'students', 'cis', 'beanstalk', 'foundations', 'mentor', 'mentoring', 'instructor'],
-    phrase: /teaching fellow|teaching assistant|knowledge representation/,
+    phrase: /teaching fellow|teaching assistant|knowledge representation|(do|does|doing|work|works|working|role|roles|job|jobs) (at|for|in) asu/,
     answer: () => ({
       text: TEACHING.map((e) => `${e.role}, ${e.org} (${e.dates}): ${e.headline.charAt(0).toLowerCase() + e.headline.slice(1)}.`).join(' '),
       go: [go('experience', 'See experience')],

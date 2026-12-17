@@ -18,12 +18,11 @@ export const SITE = {
 
 /* Roles typed (and backspaced) in turn under the hero, after "// ". */
 export const ROLES = [
-  'full-stack developer',
-  'backend engineer',
-  'cloud and DevOps engineer',
-  'AI/ML engineer',
-  'front-end developer',
   'software engineer',
+  'backend engineer',
+  'full-stack developer',
+  'AI/ML engineer',
+  'cloud and DevOps engineer',
 ];
 
 /* The scrolling banner. Add or remove phrases freely. */
