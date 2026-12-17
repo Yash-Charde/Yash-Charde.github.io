@@ -86,7 +86,7 @@ export function Hero() {
           <div className="cta-row">
             <a className="btn btn-primary" href="#projects" onClick=${(e) => { e.preventDefault(); goTo('projects'); }}>See the work</a>
             <a className="btn btn-ghost" href="#contact" onClick=${(e) => { e.preventDefault(); goTo('contact'); }}>Get in touch</a>
-            <a className="btn btn-ghost" href=${SITE.resumeRequest}>Request résumé</a>
+            <a className="btn btn-ghost" href=${SITE.resumeRequest}>Request resume</a>
           </div>
           ${/* Hero event-bus diagram intentionally removed from the React build; see git history (index.html, commit b59251d) if you want it back. */ null}
         </div>
@@ -389,7 +389,7 @@ function ContactForm() {
 
 export function Contact({ onCopy }) {
   return html`
-    <${Section} id="contact" title="Contact" dek="Send a message below, or email me directly. My résumé is available on request.">
+    <${Section} id="contact" title="Contact" dek="Send a message below, or email me directly. My resume is available on request.">
       <div className="g-contact-wrap">
         <${ContactForm}/>
         <div className="contact-side">

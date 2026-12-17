@@ -171,11 +171,8 @@ button{font:inherit;color:inherit;}
   border-bottom:1px solid var(--line);
 }
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none;}
-.mark{
-  display:block;width:38px;height:38px;flex:none;border-radius:50%;padding:2px;
-  background:conic-gradient(from 210deg,var(--teal),var(--amber),var(--teal));
-}
-.mark img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid var(--bg);}
+.mark{display:block;width:38px;height:38px;flex:none;}
+.mark img{width:100%;height:100%;border-radius:50%;object-fit:cover;}
 .brand-name{font-weight:600;letter-spacing:-.01em;white-space:nowrap;}
 .nav-links{display:flex;gap:2px;flex:1;min-width:0;justify-content:center;overflow-x:auto;scrollbar-width:none;}
 .nav-links::-webkit-scrollbar{display:none;}
@@ -648,9 +645,17 @@ button{font:inherit;color:inherit;}
 
 /* ---------- Chat assistant ---------- */
 .bot-badge{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--bg);border:2px solid var(--teal);}
-.chat-fab .bot-badge{margin-left:-10px;background:#14100a;border-color:#14100a;}
+.chat-fab .bot-badge{margin-left:-8px;width:44px;height:44px;background:none;border:0;border-radius:0;}
+.chat-fab .robot{width:42px;height:42px;}
+.chat-fab .rb-head,.chat-fab .rb-ear,.chat-fab .rb-stalk{fill:#14100a;stroke:#14100a;}
+.chat-fab .rb-stalk{fill:none;stroke:#14100a;}
+.chat-fab .rb-visor{fill:var(--teal);}
+.chat-fab .rb-eye,.chat-fab .rb-light{fill:#fff;}
+.chat-fab .rb-mouth{fill:var(--teal);}
 .robot{width:30px;height:30px;overflow:visible;}
 .rb-head{fill:var(--teal);}
+.chat-head .bot-badge{width:44px;height:44px;background:none;border:0;}
+.chat-head .robot{width:40px;height:40px;}
 .rb-ear{fill:var(--teal);opacity:.75;}
 .rb-stalk{stroke:var(--teal);stroke-width:2.5;stroke-linecap:round;}
 .rb-light{fill:var(--amber);animation:rb-pulse 1.8s ease-in-out infinite;}
@@ -709,8 +714,8 @@ button{font:inherit;color:inherit;}
   .chat{right:12px;bottom:12px;}
   .chat-fab>span:last-child{display:none;}
   .chat-fab{width:56px;height:56px;padding:0;justify-content:center;}
-  .chat-fab .bot-badge{margin-left:0;width:44px;height:44px;}
-  .chat-fab .robot{width:34px;height:34px;}
+  .chat-fab .bot-badge{margin-left:0;width:48px;height:48px;}
+  .chat-fab .robot{width:44px;height:44px;}
   .chat-panel{width:calc(100vw - 24px);height:min(70dvh,520px);}
 }
 

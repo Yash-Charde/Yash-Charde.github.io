@@ -48,7 +48,7 @@ function App() {
   const commands = [
     ...SECTIONS.map((s) => ({ id: s.id, label: s.label, hint: 'Go to section', run: () => goTo(s.id) })),
     { id: 'chat', label: 'Ask about Yash', hint: 'Open the chat assistant', run: () => setChat(true) },
-    { id: 'resume', label: 'Request résumé', hint: 'Opens an email', run: () => { window.location.href = SITE.resumeRequest; } },
+    { id: 'resume', label: 'Request resume', hint: 'Opens an email', run: () => { window.location.href = SITE.resumeRequest; } },
     { id: 'copy', label: 'Copy email', hint: SITE.email, run: copyEmail },
     { id: 'linkedin', label: 'Open LinkedIn', hint: 'New tab', run: () => window.open(SITE.linkedin, '_blank', 'noopener') },
     { id: 'github', label: 'Open GitHub', hint: 'New tab', run: () => window.open(SITE.github, '_blank', 'noopener') },

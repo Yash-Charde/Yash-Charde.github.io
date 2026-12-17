@@ -9,8 +9,8 @@ export const SITE = {
   github: 'https://github.com/Yash-Charde',
   repos: 'https://github.com/Yash-Charde?tab=repositories',
   location: 'Tempe, AZ',
-  // Résumé is shared on request (no public PDF link for now).
-  resumeRequest: 'mailto:yashcharde.asu@gmail.com?subject=R%C3%A9sum%C3%A9%20request',
+  // Resume is shared on request (no public PDF link for now).
+  resumeRequest: 'mailto:yashcharde.asu@gmail.com?subject=Resume%20request',
   avatar: 'assets/avatar.jpg',
   // Contact form delivery. Paste your free Web3Forms access key here
   // (web3forms.com → enter your email → copy the key). While it's empty,
@@ -47,12 +47,12 @@ export const QUICK_MESSAGES = [
   {
     label: 'Job opportunity',
     subject: 'Software engineering opportunity',
-    body: "Hi Yash,\n\nI'm reaching out about a full-time software engineering role that may be a good fit for your background. Could you share your résumé and a good time to talk?\n\nRole:\nCompany:\n\nBest regards,\n",
+    body: "Hi Yash,\n\nI'm reaching out about a full-time software engineering role that may be a good fit for your background. Could you share your resume and a good time to talk?\n\nRole:\nCompany:\n\nBest regards,\n",
   },
   {
-    label: 'Request résumé',
-    subject: 'Résumé request',
-    body: "Hi Yash,\n\nCould you please send me a copy of your résumé? I'm interested in learning more about your experience.\n\nThanks,\n",
+    label: 'Request resume',
+    subject: 'Resume request',
+    body: "Hi Yash,\n\nCould you please send me a copy of your resume? I'm interested in learning more about your experience.\n\nThanks,\n",
   },
   {
     label: 'Collaborate',
