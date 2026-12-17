@@ -51,11 +51,11 @@ export function Robot({ busy, wave }) {
   return html`
   <svg className=${'robot' + (busy ? ' is-busy' : '') + (wave ? ' is-waving' : '')} viewBox="0 -6 120 126" aria-hidden="true">
     <defs>
-      <radialGradient id=${uid + '-shell'} cx="38%" cy="28%" r="80%"><stop offset="0" stopColor="#ffffff"/><stop offset=".55" stopColor="#e9edf2"/><stop offset="1" stopColor="#b9c2cd"/></radialGradient>
-      <radialGradient id=${uid + '-body'} cx="40%" cy="25%" r="85%"><stop offset="0" stopColor="#ffffff"/><stop offset=".6" stopColor="#e3e8ee"/><stop offset="1" stopColor="#aeb8c4"/></radialGradient>
-      <linearGradient id=${uid + '-visor'} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a3442"/><stop offset="1" stopColor="#0c1118"/></linearGradient>
+      <radialGradient id=${uid + '-shell'} cx="38%" cy="28%" r="80%"><stop offset="0" className="rb-sh1"/><stop offset=".55" className="rb-sh2"/><stop offset="1" className="rb-sh3"/></radialGradient>
+      <radialGradient id=${uid + '-body'} cx="40%" cy="25%" r="85%"><stop offset="0" className="rb-bo1"/><stop offset=".6" className="rb-bo2"/><stop offset="1" className="rb-bo3"/></radialGradient>
+      <linearGradient id=${uid + '-visor'} x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="rb-vi1"/><stop offset="1" className="rb-vi2"/></linearGradient>
       <radialGradient id=${uid + '-eye'} cx="50%" cy="45%" r="60%"><stop offset="0" stopColor="#eafff9"/><stop offset=".35" stopColor="#4fd1b5"/><stop offset="1" stopColor="#1b7f6c"/></radialGradient>
-      <radialGradient id=${uid + '-ear'} cx="35%" cy="30%" r="75%"><stop offset="0" stopColor="#f7f9fb"/><stop offset="1" stopColor="#9aa6b4"/></radialGradient>
+      <radialGradient id=${uid + '-ear'} cx="35%" cy="30%" r="75%"><stop offset="0" className="rb-ea1"/><stop offset="1" className="rb-ea2"/></radialGradient>
       <radialGradient id=${uid + '-glow'} cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#4fd1b5" stopOpacity=".55"/><stop offset="1" stopColor="#4fd1b5" stopOpacity="0"/></radialGradient>
     </defs>
     <ellipse cx="60" cy="112" rx="30" ry="5" fill="#0b1220" opacity=".18"/>
@@ -66,9 +66,9 @@ export function Robot({ busy, wave }) {
       <circle className="rb-dot d2" cx="60" cy="86.5" r="1.8" fill="#4fd1b5"/>
       <circle className="rb-dot d3" cx="66" cy="86.5" r="1.8" fill="#ffffff"/>
       <ellipse cx="30" cy="92" rx="6.5" ry="11" fill=${u('ear')} transform="rotate(18 30 92)"/>
-      <circle cx="27" cy="101" r="4" fill="#c7d0da"/>
+      <circle className="rb-hand" cx="27" cy="101" r="4"/>
       <rect x="52" y="62" width="16" height="7" rx="3" fill="#2a3442"/>
-      <line x1="60" y1="1" x2="60" y2="12" stroke="#9aa6b4" strokeWidth="3" strokeLinecap="round"/>
+      <line className="rb-antenna" x1="60" y1="1" x2="60" y2="12" strokeWidth="3" strokeLinecap="round"/>
       <circle cx="60" cy="0" r="8" fill=${u('glow')} className="rb-glow"/>
       <circle cx="60" cy="0" r="3.8" fill="#f2a93b" className="rb-light"/>
       <circle cx="20" cy="42" r="9" fill=${u('ear')}/><circle cx="20" cy="42" r="5" fill="#141b24"/><circle cx="20" cy="42" r="3" fill="none" stroke="#4fd1b5" strokeWidth="1.6"/>
@@ -83,10 +83,10 @@ export function Robot({ busy, wave }) {
         </g>
       </g>
       <path className="rb-mouth" d="M53 52.5q7 5 14 0" stroke="#e8fbf6" strokeWidth="2.2" strokeLinecap="round" fill="none"/>
-      <ellipse cx="44" cy="19" rx="13" ry="5" fill="#fff" opacity=".7" transform="rotate(-14 44 19)"/>
+      <ellipse className="rb-gloss" cx="44" cy="19" rx="13" ry="5" fill="#fff" transform="rotate(-14 44 19)"/>
       <g className="rb-arm">
         <ellipse cx="90" cy="92" rx="6.5" ry="11" fill=${u('ear')} transform="rotate(-18 90 92)"/>
-        <circle cx="93" cy="101" r="4" fill="#c7d0da"/>
+        <circle className="rb-hand" cx="93" cy="101" r="4"/>
       </g>
     </g>
   </svg>`;
