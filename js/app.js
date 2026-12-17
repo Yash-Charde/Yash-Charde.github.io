@@ -81,4 +81,17 @@ if (SITE.goatcounter && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
   document.head.appendChild(s);
 }
 
+/* Google Analytics 4: turned on by setting SITE.googleAnalytics in js/data.js.
+   Skipped on localhost so your own testing isn't counted. */
+if (SITE.googleAnalytics && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+  const g = document.createElement('script');
+  g.async = true;
+  g.src = `https://www.googletagmanager.com/gtag/js?id=${SITE.googleAnalytics}`;
+  document.head.appendChild(g);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', SITE.googleAnalytics);
+}
+
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
