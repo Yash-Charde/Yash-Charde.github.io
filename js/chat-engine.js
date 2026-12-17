@@ -163,7 +163,8 @@ const TOPICS = [
   },
   {
     id: 'projects',
-    words: ['project', 'projects', 'built', 'build', 'portfolio', 'github', 'repo', 'repos', 'side', 'made', 'created'],
+    words: ['project', 'projects', 'side'],
+    phrase: /what (has|did|does) (he|yash) (build|built|make|made|create|created|work on|worked on)/,
     answer: () => ({ text: `Yash has ${PROJECTS.length} projects on this site. Which one would you like to hear about?`, options: projectOptions() }),
   },
   {
@@ -271,6 +272,27 @@ const TOPICS = [
     answer: () => ({ text: AWARDS.map((a) => `${a.t}: ${a.d}`).join(' '), go: [go('experience', 'See recognition')] }),
   },
   {
+    id: 'github',
+    words: ['github', 'repo', 'repos', 'repositories', 'repository', 'code', 'source'],
+    phrase: /\bgithub\b|source code|his code/,
+    answer: () => ({
+      text: `Yash's code is on GitHub at github.com/Yash-Charde. Chart Retrieval and ClickLess link straight to their repositories.`,
+      go: [{ href: SITE.github, label: 'GitHub profile' }].concat(PROJECTS.filter((p) => p.code).map((p) => ({ href: p.code, label: PROJECT_SHORT[p.id] + ' code' }))),
+    }),
+  },
+  {
+    id: 'hobbies',
+    words: ['hobbies', 'hobby', 'interests', 'interest', 'pastime', 'pastimes', 'passion', 'passions', 'travel', 'traveling', 'travelling', 'chess', 'games', 'gaming', 'cricket', 'badminton', 'sports', 'sport', 'play'],
+    phrase: /free time|spare time|outside (of )?work|when (he'?s|he is) not (working|coding)/,
+    answer: () => ({ text: 'Yash loves traveling and exploring new places. He also plays chess, PC games, cricket, and badminton.' }),
+  },
+  {
+    id: 'fun',
+    words: ['fun', 'weekend', 'weekends', 'relax', 'relaxing', 'unwind', 'entertainment', 'netflix', 'standup', 'stand-up', 'comedy', 'movies', 'shows', 'friends'],
+    phrase: /for fun|do to relax|on weekends?/,
+    answer: () => ({ text: 'For fun, Yash watches stand-up comedy and Netflix, and hangs out with friends.' }),
+  },
+  {
     id: 'thanks',
     words: ['thanks', 'thank', 'thx', 'cheers', 'awesome', 'great', 'cool', 'nice'],
     answer: () => ({ text: "You're welcome! Anything else you'd like to know?" }),
@@ -323,7 +345,7 @@ function answer(input) {
     };
   }
   const ask = q.match(/(?:know|use|using|familiar with|experience (?:with|in)|worked with|work with|proficient in) (?!for\b|in\b|with\b|the\b|a\b|about\b|more\b|his\b|him\b|what\b|how\b)([a-z0-9.+#/-]{2,})/);
-  if (ask && !hit && bestScore < 3) {
+  if (ask && !hit && bestScore < 3 && !(best && ['hobbies', 'fun'].includes(best.id))) {
     const term = ask[1].replace(/\?$/, '');
     const shown = (input.match(new RegExp(term.replace(/[.+#/-]/g, '\\$&'), 'i')) || [term])[0];
     for (const e of EXPERIENCE.concat(PROJECTS)) {
@@ -361,7 +383,7 @@ const COMMON = new Set('here there were want what when show open take more good 
 function correct(input) {
   const fixes = [];
   const out = norm(input).split(/\s+/).map((tok) => {
-    if (tok.length < 4 || STOP.has(tok) || COMMON.has(tok) || VOCAB.includes(tok) || skillNames.some((n) => norm(n).includes(tok))) return tok;
+    if (tok.length < 5 || STOP.has(tok) || COMMON.has(tok) || VOCAB.includes(tok) || skillNames.some((n) => norm(n).includes(tok))) return tok;
     const max = tok.length >= 7 ? 2 : 1;
     let best = null, bestD = max + 1;
     for (const w of VOCAB) { const dd = editDistance(tok, w); if (dd < bestD || (dd === bestD && best && w.length > best.length)) { best = w; bestD = dd; } }
@@ -377,6 +399,9 @@ function correct(input) {
      text, go (links), options (buttons), more (deeper detail), fallback. */
 export function reply(input, ctx = {}) {
   const q = norm(input).trim();
+
+  // Questions about how this website itself was made aren't covered.
+  if (/\b(site|website|webpage|page|portfolio|chatbot|bot)\b/.test(q) && /\b(built|build|made|make|created|create|hosted|host|designed|design|coded|code|framework|tech|stack|developed)\b/.test(q)) return unknown(input);
 
   // "Tell me more" about the last answer.
   if (/^(i want to |i d like to |can you |could you |please )?((tell me|know|hear|learn|share|give me|show me) )?more( (please|details|detail|info|information|about (that|this|it)))?( please)?$|^(go on|continue|elaborate|more details|details)$/.test(q)) {
@@ -411,9 +436,20 @@ export function reply(input, ctx = {}) {
   const r = answer(input);
   if (r) return r;
 
+  return unknown(input);
+}
+
+/* Questions the bot can always answer, offered when it doesn't understand. */
+const SURE_QUESTIONS = [
+  { label: 'What did Yash do at ADP?', send: 'What did Yash do at ADP?' },
+  { label: 'Show his projects', send: 'Projects' },
+  { label: 'What are his skills?', send: 'Skills' },
+  { label: 'Is he open to work?', send: 'Is Yash open to work?' },
+];
+function unknown(input) {
   return {
-    text: "I'm not sure about that one. Pick a topic below, or send Yash your question directly.",
-    options: TOPIC_OPTIONS.concat([{ label: 'Send Yash a message', action: 'contact', question: input }]),
+    text: "Sorry, I can't understand that. Here are some things I can answer:",
+    options: SURE_QUESTIONS.concat([{ label: 'Send Yash a message', action: 'contact', question: input }]),
     fallback: true,
   };
 }

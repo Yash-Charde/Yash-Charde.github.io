@@ -206,7 +206,7 @@ button{font:inherit;color:inherit;}
 }
 .mobile-menu a:hover{border-color:var(--teal);}
 .mobile-menu a[aria-current="true"]{color:var(--amber-ink);background:var(--amber-wash);border-color:var(--amber);}
-@media (min-width:761px){.mobile-menu{display:none;}}
+@media (min-width:1181px){.mobile-menu{display:none;}}
 .menu-tools{display:none;gap:6px;padding:0 var(--gutter) 16px;}
 .menu-tools button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;cursor:pointer;font:500 .85rem/1 var(--font-mono);color:var(--text);}
 .menu-tools svg{width:16px;height:16px;}
@@ -748,8 +748,20 @@ button{font:inherit;color:inherit;}
 /* ---------- Responsive ---------- */
 @media (max-width:1000px){
   :root{--gutter:24px;--section-pad:72px;}
-  .hero-grid{grid-template-columns:1fr;gap:32px;}
-  .photo-card{justify-self:start;width:min(100%,220px);order:-1;}
+  /* Phone/tablet hero: photo on the left, name + location beside it,
+     then the typed role, intro and buttons full width underneath. */
+  .hero-grid{
+    grid-template-columns:clamp(120px,32vw,220px) minmax(0,1fr);
+    grid-template-areas:"photo name" "photo caption" "role role" "lede lede" "cta cta";
+    gap:0 20px;align-items:center;
+  }
+  .hero-copy,.photo-card{display:contents;}
+  .photo-frame{grid-area:photo;animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
+  .hero h1{grid-area:name;align-self:end;margin:0 0 10px;font-size:clamp(1.7rem,7.4vw,3.4rem);}
+  .photo-card figcaption{grid-area:caption;align-self:start;margin-top:0;}
+  .hero-role{grid-area:role;margin:28px 0 14px;}
+  .lede{grid-area:lede;}
+  .cta-row{grid-area:cta;}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr));}
   .g-about,.g-exp,.g-teach,.g-proj,.g-skills,.g-awards{grid-template-columns:1fr;}
   .g-contact{grid-template-columns:1fr;}
@@ -759,7 +771,7 @@ button{font:inherit;color:inherit;}
   .tool-label,.tool-btn kbd{display:none;}
   .tool-btn{width:36px;justify-content:center;padding:0;}
 }
-@media (max-width:760px){
+@media (max-width:1180px){
   .nav{gap:10px;justify-content:space-between;}
   .nav-links{display:none;}
   .menu-btn{display:inline-flex;order:3;}
@@ -767,7 +779,6 @@ button{font:inherit;color:inherit;}
 @media (max-width:560px){
   :root{--gutter:16px;--section-pad:60px;--ticker-h:34px;}
   .card{padding:20px;}
-  .photo-card{width:150px;}
   .photo-fallback span{font-size:2.8rem;}
   .lab-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
   .lab-controls,.lab-logwrap{padding:18px;}
