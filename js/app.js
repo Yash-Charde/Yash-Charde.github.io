@@ -1,6 +1,6 @@
 import { html, ReactDOM, useState, useEffect, useRef, useCallback } from './react.js';
 import { SITE, SECTIONS } from './data.js';
-import { Header, Palette, useTheme, useScrollSpy, goTo } from './components/chrome.js';
+import { Header, Palette, useTheme, useScrollSpy, goTo, IconArrow } from './components/chrome.js';
 import { Chat } from './components/chat.js';
 import { Hero, About, Experience, Projects, LabSection, Research, Skills, Contact } from './components/sections.js';
 
@@ -62,12 +62,23 @@ function App() {
       <${Hero}/><${About}/><${Experience}/><${Projects}/><${LabSection}/><${Research}/><${Skills}/><${Contact} onCopy=${copyEmail}/>
     </main>
     <footer className="site-footer">
-      <span>${SITE.name}, ${SITE.location}</span>
-      <a href="#home" onClick=${(e) => { e.preventDefault(); goTo('home'); }}>Back to top</a>
+      <a className="to-top" href="#home" onClick=${(e) => { e.preventDefault(); goTo('home'); }}><${IconArrow}/>Back to top</a>
+      <span>${SITE.location}</span>
+      <small>© ${new Date().getFullYear()} ${SITE.name}. All rights reserved.</small>
     </footer>
     <${Palette} open=${palette} onClose=${() => setPalette(false)} commands=${commands}/>
     <${Chat} open=${chat} setOpen=${setChat}/>
     <div className=${'toast' + (toast ? ' show' : '')} id="toast" role="status" aria-live="polite">${toast}</div>`;
+}
+
+/* Traffic analytics (GoatCounter: free, no cookies, no consent banner).
+   Turned on by setting SITE.goatcounter in js/data.js. Skipped on localhost. */
+if (SITE.goatcounter && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://gc.zgo.at/count.js';
+  s.dataset.goatcounter = `https://${SITE.goatcounter}.goatcounter.com/count`;
+  document.head.appendChild(s);
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);

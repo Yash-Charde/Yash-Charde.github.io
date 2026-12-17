@@ -106,9 +106,9 @@ export function Header({ active, theme, onTheme, onPalette }) {
     <header className="top">
       <${Ticker}/>
       <nav className="nav" aria-label="Primary">
-        <a className="brand" href="#home" onClick=${(e) => { e.preventDefault(); goTo('home'); }} aria-label="Yash Charde, back to top">
-          <span className="mark" aria-hidden="true">YC</span>
-          <span className="brand-name">${SITE.short}</span>
+        <a className="brand" href="#home" onClick=${(e) => { e.preventDefault(); goTo('home'); }} aria-label="Yash Ravindra Charde, back to top">
+          <span className="mark" aria-hidden="true"><img src=${SITE.avatar} alt="" width="38" height="38"/></span>
+          <span className="brand-name">${SITE.name}</span>
         </a>
         <ul className="nav-links" ref=${linksRef}>
           ${SECTIONS.map((s) => html`

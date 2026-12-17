@@ -3,6 +3,23 @@ import { reply, SUGGESTIONS } from '../chat-engine.js';
 import { goTo } from './chrome.js';
 import { SITE } from '../data.js';
 
+/* Robot face for the chat button and header. Eyes blink; the antenna
+   light pulses; while the bot is "typing" the mouth animates. */
+export const Robot = ({ busy }) => html`
+  <svg className=${'robot' + (busy ? ' is-busy' : '')} viewBox="0 0 48 48" aria-hidden="true">
+    <line className="rb-stalk" x1="24" y1="5" x2="24" y2="11"/>
+    <circle className="rb-light" cx="24" cy="5" r="3"/>
+    <rect className="rb-ear" x="3" y="20" width="5" height="11" rx="2"/>
+    <rect className="rb-ear" x="40" y="20" width="5" height="11" rx="2"/>
+    <rect className="rb-head" x="7" y="11" width="34" height="29" rx="9"/>
+    <rect className="rb-visor" x="11" y="16" width="26" height="14" rx="6"/>
+    <g className="rb-eyes">
+      <circle className="rb-eye" cx="18" cy="23" r="3"/>
+      <circle className="rb-eye" cx="30" cy="23" r="3"/>
+    </g>
+    <rect className="rb-mouth" x="18" y="33" width="12" height="3" rx="1.5"/>
+  </svg>`;
+
 const GREETING = {
   from: 'bot',
   text: "Hi, I'm the site assistant. Ask me about Yash's experience, projects, skills, or research. I answer from what's on this page.",
@@ -57,7 +74,7 @@ export function Chat({ open, setOpen }) {
         <section className="chat-panel" role="dialog" aria-label="Ask about Yash" aria-modal="false"
           onKeyDown=${(e) => { if (e.key === 'Escape') setOpen(false); }}>
           <header className="chat-head">
-            <div className="chat-id"><span className=${'avatar' + (typing ? ' is-busy' : '')}><img src=${SITE.avatar} alt="" width="40" height="40"/></span><div><h2>Ask about Yash</h2><p>Answers come from this site</p></div></div>
+            <div className="chat-id"><span className="bot-badge"><${Robot} busy=${typing}/></span><div><h2>Ask about Yash</h2><p>Answers come from this site</p></div></div>
             <button type="button" className="icon-btn" onClick=${() => setOpen(false)} aria-label="Close chat">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
             </button>
@@ -88,7 +105,7 @@ export function Chat({ open, setOpen }) {
         </section>` : null}
       <button type="button" ref=${btn} className=${'chat-fab' + (open ? ' is-open' : '')} aria-expanded=${open}
         onClick=${() => setOpen(!open)}>
-        <span className="avatar" aria-hidden="true"><img src=${SITE.avatar} alt="" width="40" height="40"/></span>
+        <span className="bot-badge" aria-hidden="true"><${Robot}/></span>
         <span>${open ? 'Close' : 'Ask about Yash'}</span>
       </button>
     </div>`;

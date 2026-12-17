@@ -12,6 +12,13 @@ export const SITE = {
   // Résumé is shared on request (no public PDF link for now).
   resumeRequest: 'mailto:yashcharde.asu@gmail.com?subject=R%C3%A9sum%C3%A9%20request',
   avatar: 'assets/avatar.jpg',
+  // Contact form delivery. Paste your free Web3Forms access key here
+  // (web3forms.com → enter your email → copy the key). While it's empty,
+  // the form opens the visitor's email app with everything filled in.
+  web3formsKey: '',
+  // Traffic analytics. Your GoatCounter code, e.g. 'yashcharde' for
+  // yashcharde.goatcounter.com. Leave empty to turn analytics off.
+  goatcounter: '',
   // Put your photo at assets/photo.jpg (square or portrait works best).
   photo: 'assets/photo.jpg',
 };
@@ -23,6 +30,35 @@ export const ROLES = [
   'full-stack developer',
   'AI/ML engineer',
   'cloud and DevOps engineer',
+];
+
+/* Quick picks on the contact form: each fills in the subject and message. */
+export const QUICK_MESSAGES = [
+  {
+    label: 'Want to connect',
+    subject: "Let's connect",
+    body: "Hi Yash,\n\nI came across your portfolio and would love to connect. I'm interested in your work on backend systems and AI/ML, and I'd be glad to keep in touch.\n\nBest,\n",
+  },
+  {
+    label: 'Get to know more',
+    subject: 'Would love to learn more about your work',
+    body: "Hi Yash,\n\nI enjoyed reading about your projects and experience. Could you tell me more about your recent work? I'd be happy to set up a quick call.\n\nThanks,\n",
+  },
+  {
+    label: 'Job opportunity',
+    subject: 'Software engineering opportunity',
+    body: "Hi Yash,\n\nI'm reaching out about a full-time software engineering role that may be a good fit for your background. Could you share your résumé and a good time to talk?\n\nRole:\nCompany:\n\nBest regards,\n",
+  },
+  {
+    label: 'Request résumé',
+    subject: 'Résumé request',
+    body: "Hi Yash,\n\nCould you please send me a copy of your résumé? I'm interested in learning more about your experience.\n\nThanks,\n",
+  },
+  {
+    label: 'Collaborate',
+    subject: 'Collaboration idea',
+    body: "Hi Yash,\n\nI have a project idea I think you'd be a great fit for, and I'd love to collaborate. Here's a quick summary:\n\n\nLet me know if you're interested.\n\nCheers,\n",
+  },
 ];
 
 /* The scrolling banner. Add or remove phrases freely. */

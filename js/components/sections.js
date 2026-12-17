@@ -1,5 +1,5 @@
 import { html, useState, useEffect, useRef } from '../react.js';
-import { SITE, ROLES, STATS, ABOUT, EDUCATION, ORGS, TEACHING, EXPERIENCE, AWARDS, PROJECTS, PAPER, SKILLS } from '../data.js';
+import { SITE, QUICK_MESSAGES, ROLES, STATS, ABOUT, EDUCATION, ORGS, TEACHING, EXPERIENCE, AWARDS, PROJECTS, PAPER, SKILLS } from '../data.js';
 import { FlDiagram, FaceDiagram } from './diagrams.js';
 import { Lab } from './lab.js';
 import { IconArrow, IconChevron, goTo } from './chrome.js';
@@ -309,21 +309,102 @@ export function Skills() {
 }
 
 /* ---------- Contact ---------- */
+/* Contact form. With a Web3Forms key it sends straight to Yash's inbox;
+   without one it opens the visitor's email app with everything filled in. */
+function ContactForm() {
+  const [f, setF] = useState({ name: '', email: '', subject: '', message: '' });
+  const [pick, setPick] = useState(null);
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | error
+  const [err, setErr] = useState('');
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+
+  const choose = (q) => {
+    setPick(q.label);
+    setF({ ...f, subject: q.subject, message: q.body + (f.name ? f.name : '') });
+    setStatus('idle');
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    if (form.elements.botcheck && form.elements.botcheck.checked) return;
+    if (!SITE.web3formsKey) {
+      const body = f.message + (f.name || f.email ? `\n\n— ${f.name}${f.email ? ' (' + f.email + ')' : ''}` : '');
+      window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(f.subject)}&body=${encodeURIComponent(body)}`;
+      setStatus('sent');
+      return;
+    }
+    setStatus('sending'); setErr('');
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: SITE.web3formsKey,
+          subject: '[Portfolio] ' + f.subject,
+          from_name: f.name,
+          name: f.name, email: f.email, replyto: f.email,
+          message: f.message,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success !== false) {
+        setStatus('sent'); setPick(null);
+        setF({ name: '', email: '', subject: '', message: '' });
+      } else throw new Error(data.message || 'The message could not be sent.');
+    } catch (ex) {
+      setStatus('error'); setErr(ex.message || 'The message could not be sent.');
+    }
+  };
+
+  return html`
+    <article className="card contact-form-card">
+      <h3 className="card-title">Send a message</h3>
+      <p className="form-hint">Pick a topic to fill in the subject and message, then edit as you like.</p>
+      <div className="quick-picks" role="group" aria-label="Message topics">
+        ${QUICK_MESSAGES.map((q) => html`
+          <button key=${q.label} type="button" className="quick" aria-pressed=${pick === q.label} onClick=${() => choose(q)}>${q.label}</button>`)}
+      </div>
+      <form className="contact-form" onSubmit=${submit} noValidate>
+        <input type="checkbox" name="botcheck" className="hp" tabIndex="-1" autoComplete="off" aria-hidden="true"/>
+        <div className="form-row">
+          <label>Name<input name="name" required maxLength="80" autoComplete="name" value=${f.name} onInput=${set('name')}/></label>
+          <label>Email<input name="email" type="email" required maxLength="120" autoComplete="email" value=${f.email} onInput=${set('email')}/></label>
+        </div>
+        <label>Subject<input name="subject" required maxLength="140" value=${f.subject} onInput=${set('subject')}/></label>
+        <label>Message<textarea name="message" required rows="7" maxLength="3000" value=${f.message} onInput=${set('message')}></textarea></label>
+        <div className="form-foot">
+          <button type="submit" className="btn btn-primary" disabled=${status === 'sending'}>
+            ${status === 'sending' ? 'Sending…' : SITE.web3formsKey ? 'Send message' : 'Send via email app'}
+          </button>
+          <p className=${'form-status ' + status} role="status" aria-live="polite">
+            ${status === 'sent' ? (SITE.web3formsKey ? 'Sent. Yash will reply to the email you gave.' : 'Your email app should open with the message ready to send.') : null}
+            ${status === 'error' ? `${err} You can email ${SITE.email} directly.` : null}
+          </p>
+        </div>
+      </form>
+    </article>`;
+}
+
 export function Contact({ onCopy }) {
   return html`
-    <${Section} id="contact" title="Contact" dek="Email is the quickest way to reach me. My résumé is available on request.">
-      <div className="grid g-contact">
-        <article className="card contact-main">
-          <h3 className="card-title">Email</h3>
-          <a className="email-big" href=${'mailto:' + SITE.email}>${SITE.email}</a>
-          <button className="btn btn-ghost" type="button" onClick=${onCopy}>Copy email</button>
-        </article>
-        <a className="card contact-link" href=${SITE.linkedin} target="_blank" rel="noopener">
-          <span className="lbl">LinkedIn</span><span className="val">linkedin.com/in/chardeyash</span><${IconArrow}/>
-        </a>
-        <a className="card contact-link" href=${SITE.github} target="_blank" rel="noopener">
-          <span className="lbl">GitHub</span><span className="val">github.com/Yash-Charde</span><${IconArrow}/>
-        </a>
+    <${Section} id="contact" title="Contact" dek="Send a message below, or email me directly. My résumé is available on request.">
+      <div className="g-contact-wrap">
+        <${ContactForm}/>
+        <div className="contact-side">
+          <article className="card contact-main">
+            <h3 className="card-title">Email</h3>
+            <a className="email-big" href=${'mailto:' + SITE.email}>${SITE.email}</a>
+            <button className="btn btn-ghost" type="button" onClick=${onCopy}>Copy email</button>
+          </article>
+          <a className="card contact-link" href=${SITE.linkedin} target="_blank" rel="noopener">
+            <span className="lbl">LinkedIn</span><span className="val">linkedin.com/in/chardeyash</span><${IconArrow}/>
+          </a>
+          <a className="card contact-link" href=${SITE.github} target="_blank" rel="noopener">
+            <span className="lbl">GitHub</span><span className="val">github.com/Yash-Charde</span><${IconArrow}/>
+          </a>
+        </div>
       </div>
     <//>`;
 }
