@@ -15,7 +15,7 @@ export const SITE = {
   // Contact form delivery. Paste your free Web3Forms access key here
   // (web3forms.com → enter your email → copy the key). While it's empty,
   // the form opens the visitor's email app with everything filled in.
-  web3formsKey: '',
+  web3formsKey: '64cd380f-0bfa-416c-9af5-41cb2c9e21ff',
   // Traffic analytics. Your GoatCounter code, e.g. 'yashcharde' for
   // yashcharde.goatcounter.com. Leave empty to turn analytics off.
   goatcounter: '',
@@ -48,11 +48,6 @@ export const QUICK_MESSAGES = [
     label: 'Job opportunity',
     subject: 'Software engineering opportunity',
     body: "Hi Yash,\n\nI'm reaching out about a full-time software engineering role that may be a good fit for your background. Could you share your resume and a good time to talk?\n\nRole:\nCompany:\n\nBest regards,\n",
-  },
-  {
-    label: 'Request resume',
-    subject: 'Resume request',
-    body: "Hi Yash,\n\nCould you please send me a copy of your resume? I'm interested in learning more about your experience.\n\nThanks,\n",
   },
   {
     label: 'Collaborate',

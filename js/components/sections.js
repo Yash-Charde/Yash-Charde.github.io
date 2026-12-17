@@ -325,12 +325,15 @@ function ContactForm() {
     setStatus('idle');
   };
 
-  const submit = async (e) => {
+  const formRef = useRef(null);
+  const [via, setVia] = useState('direct'); // which button was used last
+  const submit = async (e, mode) => {
     e.preventDefault();
-    const form = e.currentTarget;
+    const form = formRef.current;
     if (!form.checkValidity()) { form.reportValidity(); return; }
     if (form.elements.botcheck && form.elements.botcheck.checked) return;
-    if (!SITE.web3formsKey) {
+    setVia(mode);
+    if (mode === 'app' || !SITE.web3formsKey) {
       const body = f.message + (f.name || f.email ? `\n\n— ${f.name}${f.email ? ' (' + f.email + ')' : ''}` : '');
       window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(f.subject)}&body=${encodeURIComponent(body)}`;
       setStatus('sent');
@@ -362,12 +365,12 @@ function ContactForm() {
   return html`
     <article className="card contact-form-card">
       <h3 className="card-title">Send a message</h3>
-      <p className="form-hint">Pick a topic to fill in the subject and message, then edit as you like.</p>
+      <p className="form-hint">Pick a topic to fill in the subject and message, then edit as you like. "Send message" delivers it straight to Yash; "Send via email app" opens your own email.</p>
       <div className="quick-picks" role="group" aria-label="Message topics">
         ${QUICK_MESSAGES.map((q) => html`
           <button key=${q.label} type="button" className="quick" aria-pressed=${pick === q.label} onClick=${() => choose(q)}>${q.label}</button>`)}
       </div>
-      <form className="contact-form" onSubmit=${submit} noValidate>
+      <form className="contact-form" ref=${formRef} onSubmit=${(e) => submit(e, 'direct')} noValidate>
         <input type="checkbox" name="botcheck" className="hp" tabIndex="-1" autoComplete="off" aria-hidden="true"/>
         <div className="form-row">
           <label>Name<input name="name" required maxLength="80" autoComplete="name" value=${f.name} onInput=${set('name')}/></label>
@@ -377,10 +380,11 @@ function ContactForm() {
         <label>Message<textarea name="message" required rows="7" maxLength="3000" value=${f.message} onInput=${set('message')}></textarea></label>
         <div className="form-foot">
           <button type="submit" className="btn btn-primary" disabled=${status === 'sending'}>
-            ${status === 'sending' ? 'Sending…' : SITE.web3formsKey ? 'Send message' : 'Send via email app'}
+            ${status === 'sending' ? 'Sending…' : 'Send message'}
           </button>
+          <button type="button" className="btn btn-ghost" disabled=${status === 'sending'} onClick=${(e) => submit(e, 'app')}>Send via email app</button>
           <p className=${'form-status ' + status} role="status" aria-live="polite">
-            ${status === 'sent' ? (SITE.web3formsKey ? 'Sent. Yash will reply to the email you gave.' : 'Your email app should open with the message ready to send.') : null}
+            ${status === 'sent' ? (via === 'direct' && SITE.web3formsKey ? 'Sent. Yash will reply to the email you gave.' : 'Your email app should open with the message ready to send.') : null}
             ${status === 'error' ? `${err} You can email ${SITE.email} directly.` : null}
           </p>
         </div>
