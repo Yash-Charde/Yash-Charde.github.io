@@ -4,6 +4,7 @@
    with ?notrack once (undo with ?track). */
 import { SITE } from './data.js';
 
+let debug = false;
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 
 function optedOut() {
@@ -28,21 +29,22 @@ export function initAnalytics() {
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
   window.gtag('js', new Date());
-  // ?debug shows this browser's events live in Google Analytics → Admin → DebugView.
-  let debug = false;
+  // ?debug shows this tab's events live in Google Analytics → Admin → DebugView.
   try {
-    const q = new URLSearchParams(location.search);
-    if (q.has('debug')) sessionStorage.setItem('ga-debug', '1');
+    if (new URLSearchParams(location.search).has('debug')) sessionStorage.setItem('ga-debug', '1');
     debug = sessionStorage.getItem('ga-debug') === '1';
   } catch (e) {}
-  window.gtag('config', SITE.googleAnalytics, debug ? { debug_mode: true } : {});
+  // The page view is sent by hand so it can carry the debug flag too.
+  window.gtag('config', SITE.googleAnalytics, debug ? { debug_mode: true, send_page_view: false } : {});
+  if (debug) track('page_view', { page_location: location.href, page_title: document.title });
   trackClicks();
   trackSections();
 }
 
 /* Send one event. Does nothing when analytics is off. */
 export function track(name, params = {}) {
-  if (typeof window.gtag === 'function') window.gtag('event', name, params);
+  if (typeof window.gtag !== 'function') return;
+  window.gtag('event', name, debug ? { ...params, debug_mode: true } : params);
 }
 
 /* Text a visitor typed: Google doesn't allow personal info, so emails and
