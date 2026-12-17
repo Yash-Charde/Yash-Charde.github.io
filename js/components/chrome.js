@@ -9,7 +9,6 @@ export const IconSun = () => I(html`<circle cx="12" cy="12" r="4"/><path d="M12 
 export const IconPause = () => I(html`<path d="M8 5v14M16 5v14"/>`);
 export const IconPlay = () => I(html`<path d="M7 4.5v15l12-7.5z"/>`);
 export const IconArrow = () => I(html`<path d="M5 12h14M13 6l6 6-6 6"/>`);
-export const IconChevron = () => I(html`<path d="m6 9 6 6 6-6"/>`);
 
 /* ---------- Hooks ---------- */
 export function useTheme() {

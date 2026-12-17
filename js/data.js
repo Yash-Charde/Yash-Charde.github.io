@@ -3,14 +3,12 @@
 
 export const SITE = {
   name: 'Yash Ravindra Charde',
-  short: 'Yash Charde',
   email: 'yashcharde.asu@gmail.com',
   linkedin: 'https://linkedin.com/in/chardeyash/',
   github: 'https://github.com/Yash-Charde',
   repos: 'https://github.com/Yash-Charde?tab=repositories',
   location: 'Tempe, AZ',
   resume: 'resume.pdf',
-  resumeRequest: 'mailto:yashcharde.asu@gmail.com?subject=Resume%20request',
   avatar: 'assets/avatar.jpg',
   // Contact form delivery. Paste your free Web3Forms access key here
   // (web3forms.com → enter your email → copy the key). While it's empty,

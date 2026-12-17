@@ -117,7 +117,6 @@ button{font:inherit;color:inherit;}
 .skip{position:fixed;left:12px;top:-60px;z-index:100;padding:10px 14px;border-radius:8px;background:var(--amber);color:#111;font:600 .85rem var(--font-mono);text-decoration:none;}
 .skip:focus{top:12px;}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
-.nowrap{white-space:nowrap;}
 
 /* ---------- Buttons ---------- */
 .btn{

@@ -2,7 +2,7 @@ import { html, useState, useEffect, useRef } from '../react.js';
 import { SITE, QUICK_MESSAGES, ROLES, STATS, ABOUT, EDUCATION, ORGS, TEACHING, EXPERIENCE, AWARDS, PROJECTS, PAPER, SKILLS } from '../data.js';
 import { FlDiagram, FaceDiagram } from './diagrams.js';
 import { Lab } from './lab.js';
-import { IconArrow, IconChevron, goTo } from './chrome.js';
+import { IconArrow, goTo } from './chrome.js';
 
 const Rich = ({ t, as = 'span', ...rest }) => html`<${as} ...${rest} dangerouslySetInnerHTML=${{ __html: t }}/>`;
 const Tags = ({ items, label = 'Technologies' }) => html`
